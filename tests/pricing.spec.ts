@@ -10,28 +10,28 @@ const product = {
   id: 'thoock-lifetime',
   name: 'Thoock Lifetime License',
   description: 'One-time purchase for the Thoock desktop app.',
-  licenseTerms: { id: 'lifetime', name: 'Lifetime', entitlement: 'lifetime', durationDays: null, startsOn: 'issuance', deviceLimit: 2, offlineDays: 30, claimLimit: null, eligibilityGroup: null },
+  license_terms: { id: 'lifetime', name: 'Lifetime', entitlement: 'lifetime', duration_days: null, starts_on: 'issuance', device_limit: 2, offline_days: 30, claim_limit: null, eligibility_group: null },
   pricing: {
     amount: 50000,
-    listAmount: 150000,
+    list_amount: 150000,
     discount: 100000,
     currency: 'IDR',
-    displayUsd: '$5.00',
-    displayListUsd: '$15.00',
-    promo: { id: '26ad776f-9f28-43bb-b310-4cb3469eaac9', code: 'EARLY20', name: 'Early access', endsAt: null, remaining: 20 },
+    display_usd: '$5.00',
+    display_list_usd: '$15.00',
+    promo: { id: '26ad776f-9f28-43bb-b310-4cb3469eaac9', code: 'EARLY20', name: 'Early access', ends_at: null, remaining: 20 },
   },
-  checkoutAvailable: true,
-  simulatedPayment: false,
-  checkoutUrl: `${paymentOrigin}/?product=thoock-lifetime&promo=EARLY20`,
+  checkout_available: true,
+  simulated_payment: false,
+  checkout_url: `${paymentOrigin}/?product=thoock-lifetime&promo=EARLY20`,
 };
 const trial = {
   ...product,
   id: 'thoock-trial',
   name: 'Thoock 7-day trial',
   description: 'Try Thoock for seven days from your first activation.',
-  licenseTerms: { id: 'trial-7-days', name: '7-day trial', entitlement: 'trial', durationDays: 7, startsOn: 'first_activation', deviceLimit: 1, offlineDays: 7, claimLimit: 1, eligibilityGroup: 'thoock-trial' },
-  pricing: { amount: 0, listAmount: 0, currency: 'IDR', displayUsd: null, promo: null },
-  checkoutUrl: `${paymentOrigin}/?product=thoock-trial`,
+  license_terms: { id: 'trial-7-days', name: '7-day trial', entitlement: 'trial', duration_days: 7, starts_on: 'first_activation', device_limit: 1, offline_days: 7, claim_limit: 1, eligibility_group: 'thoock-trial' },
+  pricing: { amount: 0, list_amount: 0, currency: 'IDR', display_usd: null, promo: null },
+  checkout_url: `${paymentOrigin}/?product=thoock-trial`,
 };
 
 let server: ViteDevServer;
@@ -64,14 +64,14 @@ test('shows live catalog pricing and links the returned product ID to checkout',
   await expect(card).toContainText('150.000');
   await expect(card).toContainText('EARLY20');
   await expect(card).toContainText('Checkout charges IDR');
-  await expect(card.getByRole('link', { name: 'Buy license' })).toHaveAttribute('href', product.checkoutUrl);
+  await expect(card.getByRole('link', { name: 'Buy license' })).toHaveAttribute('href', product.checkout_url);
   await expect(card.getByRole('link', { name: 'Buy license' })).toHaveAttribute('data-umami-event-product', product.id);
 });
 
 test('never offers checkout when the service disables it or returns a mismatched product URL', async ({ page }) => {
   await page.route(`${paymentOrigin}/api/pricing`, route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ products: [
-    { ...product, id: 'unavailable', checkoutAvailable: false, checkoutUrl: `${paymentOrigin}/?product=unavailable` },
-    { ...product, id: 'other-license', checkoutUrl: `${paymentOrigin}/?product=wrong-license` },
+    { ...product, id: 'unavailable', checkout_available: false, checkout_url: `${paymentOrigin}/?product=unavailable` },
+    { ...product, id: 'other-license', checkout_url: `${paymentOrigin}/?product=wrong-license` },
   ] }) }));
   await page.goto(siteUrl);
   await expect(page.locator('#pricing [data-product-id]')).toHaveCount(2);
@@ -98,7 +98,7 @@ test('accepts a zero-price trial alongside paid pricing and preserves separate c
   await expect(card).toContainText('Activate on 1 device');
   await expect(card).toContainText('One claim per email and installation');
   const start = card.getByRole('link', { name: 'Start free trial' });
-  await expect(start).toHaveAttribute('href', trial.checkoutUrl);
+  await expect(start).toHaveAttribute('href', trial.checkout_url);
   await expect(start).toHaveAttribute('data-umami-event', 'trial-start');
   await expect(start).toHaveAttribute('data-umami-event-product', trial.id);
   await expect(page.locator('.hero-actions .primary')).toHaveAttribute('href', '#pricing');
@@ -117,18 +117,18 @@ test('accepts a zero-price trial alongside paid pricing and preserves separate c
 });
 
 test('reads trial terms from the API and does not hardcode duration or product ID', async ({ page }) => {
-  const changed = { ...trial, id: 'trial-new', name: 'Extended trial', licenseTerms: { ...trial.licenseTerms, durationDays: 14, startsOn: 'issuance', deviceLimit: 2 }, checkoutUrl: `${paymentOrigin}/?product=trial-new` };
+  const changed = { ...trial, id: 'trial-new', name: 'Extended trial', license_terms: { ...trial.license_terms, duration_days: 14, starts_on: 'issuance', device_limit: 2 }, checkout_url: `${paymentOrigin}/?product=trial-new` };
   await page.route(`${paymentOrigin}/api/pricing`, route => route.fulfill({ json: { products: [changed] } }));
   await page.goto(siteUrl);
   await expect(page.locator('#pricing')).toContainText('14 days from license issuance');
   await expect(page.locator('#pricing')).toContainText('Activate on up to 2 devices');
-  await expect(page.getByRole('link', { name: 'Start free trial' })).toHaveAttribute('href', changed.checkoutUrl);
+  await expect(page.getByRole('link', { name: 'Start free trial' })).toHaveAttribute('href', changed.checkout_url);
 });
 
 test('a disabled or unsafe trial URL never becomes a claim link', async ({ page }) => {
   await page.route(`${paymentOrigin}/api/pricing`, route => route.fulfill({ json: { products: [
-    { ...trial, checkoutAvailable: false },
-    { ...trial, id: 'external', checkoutUrl: 'https://other.example/?product=external' },
+    { ...trial, checkout_available: false },
+    { ...trial, id: 'external', checkout_url: 'https://other.example/?product=external' },
   ] } }));
   await page.goto(siteUrl);
   await expect(page.locator('#pricing .pricing-unavailable')).toHaveCount(2);
