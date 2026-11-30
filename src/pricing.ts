@@ -4,7 +4,7 @@ export const pricingEnabled = Boolean(configuredPaymentOrigin);
 export type Promotion = {
   code: string;
   name: string;
-  endsAt: string | null;
+  ends_at: string | null;
   remaining: number | null;
 };
 
@@ -12,27 +12,27 @@ export type CatalogProduct = {
   id: string;
   name: string;
   description: string;
-  licenseTerms: {
+  license_terms: {
     id: string;
     name: string;
     entitlement: string;
-    durationDays: number | null;
-    startsOn: 'issuance' | 'first_activation';
-    deviceLimit: number;
-    offlineDays: number;
-    claimLimit: number | null;
-    eligibilityGroup: string | null;
+    duration_days: number | null;
+    starts_on: 'issuance' | 'first_activation';
+    device_limit: number;
+    offline_days: number;
+    claim_limit: number | null;
+    eligibility_group: string | null;
   };
   pricing: {
     amount: number;
-    listAmount: number;
+    list_amount: number;
     currency: 'IDR';
-    displayUsd: string | null;
+    display_usd: string | null;
     promo: Promotion | null;
   };
-  checkoutAvailable: boolean;
-  simulatedPayment: boolean;
-  checkoutUrl: string | null;
+  checkout_available: boolean;
+  simulated_payment: boolean;
+  checkout_url: string | null;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -45,24 +45,24 @@ export function parseCatalog(value: unknown): CatalogProduct[] {
     if (!isRecord(item) || !isRecord(item.pricing)) throw new Error('Invalid product');
     const price = item.pricing;
     const promo = price.promo;
-    const terms = item.licenseTerms;
+    const terms = item.license_terms;
     if (typeof item.id !== 'string' || !item.id || item.id.length > 80 ||
       typeof item.name !== 'string' || !item.name || typeof item.description !== 'string' ||
       !Number.isSafeInteger(price.amount) || Number(price.amount) < 0 ||
-      !Number.isSafeInteger(price.listAmount) || Number(price.listAmount) < Number(price.amount) ||
+      !Number.isSafeInteger(price.list_amount) || Number(price.list_amount) < Number(price.amount) ||
       price.currency !== 'IDR' ||
       !isRecord(terms) || typeof terms.id !== 'string' || !terms.id ||
       typeof terms.name !== 'string' || typeof terms.entitlement !== 'string' ||
-      (terms.durationDays !== null && !positiveInteger(terms.durationDays)) ||
-      !['issuance', 'first_activation'].includes(String(terms.startsOn)) ||
-      !positiveInteger(terms.deviceLimit) || !positiveInteger(terms.offlineDays) || Number(terms.offlineDays) > 365 ||
-      (terms.claimLimit !== null && !positiveInteger(terms.claimLimit)) ||
-      (terms.eligibilityGroup !== null && typeof terms.eligibilityGroup !== 'string') ||
-      (price.displayUsd !== null && typeof price.displayUsd !== 'string') ||
-      typeof item.checkoutAvailable !== 'boolean' || typeof item.simulatedPayment !== 'boolean' ||
-      (item.checkoutUrl !== null && typeof item.checkoutUrl !== 'string') ||
+      (terms.duration_days !== null && !positiveInteger(terms.duration_days)) ||
+      !['issuance', 'first_activation'].includes(String(terms.starts_on)) ||
+      !positiveInteger(terms.device_limit) || !positiveInteger(terms.offline_days) || Number(terms.offline_days) > 365 ||
+      (terms.claim_limit !== null && !positiveInteger(terms.claim_limit)) ||
+      (terms.eligibility_group !== null && typeof terms.eligibility_group !== 'string') ||
+      (price.display_usd !== null && typeof price.display_usd !== 'string') ||
+      typeof item.checkout_available !== 'boolean' || typeof item.simulated_payment !== 'boolean' ||
+      (item.checkout_url !== null && typeof item.checkout_url !== 'string') ||
       (promo !== null && (!isRecord(promo) || typeof promo.code !== 'string' || typeof promo.name !== 'string' ||
-        (promo.endsAt !== null && typeof promo.endsAt !== 'string') ||
+        (promo.ends_at !== null && typeof promo.ends_at !== 'string') ||
         (promo.remaining !== null && (!Number.isSafeInteger(promo.remaining) || Number(promo.remaining) < 0))))) {
       throw new Error('Invalid product');
     }
@@ -86,9 +86,9 @@ export function paymentOrigin(raw: string | undefined, pageUrl: string): URL | n
 }
 
 export function checkoutHref(product: CatalogProduct, payment: URL): string | null {
-  if (!product.checkoutAvailable || !product.checkoutUrl) return null;
+  if (!product.checkout_available || !product.checkout_url) return null;
   try {
-    const url = new URL(product.checkoutUrl);
+    const url = new URL(product.checkout_url);
     if (url.origin !== payment.origin || url.searchParams.get('product') !== product.id || url.username || url.password || url.hash) return null;
     return url.href;
   } catch {

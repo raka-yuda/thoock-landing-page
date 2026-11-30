@@ -21,19 +21,19 @@ const strengths = [
 ];
 
 function Offer({ product, payment, localPage }: { product: CatalogProduct; payment: URL | null; localPage: boolean }) {
-  const { licenseTerms: terms, pricing } = product;
+  const { license_terms: terms, pricing } = product;
   const trial = terms.entitlement === 'trial';
   const free = pricing.amount === 0;
-  const checkout = payment && (!product.simulatedPayment || localPage) ? checkoutHref(product, payment) : null;
-  const duration = terms.durationDays === null ? 'No license expiry' : `${terms.durationDays} days from ${terms.startsOn === 'first_activation' ? 'your first activation' : 'license issuance'}`;
-  const action = product.simulatedPayment ? 'Try test checkout' : trial ? (free ? 'Start free trial' : 'Get trial license') : free ? 'Get free license' : 'Buy license';
+  const checkout = payment && (!product.simulated_payment || localPage) ? checkoutHref(product, payment) : null;
+  const duration = terms.duration_days === null ? 'No license expiry' : `${terms.duration_days} days from ${terms.starts_on === 'first_activation' ? 'your first activation' : 'license issuance'}`;
+  const action = product.simulated_payment ? 'Try test checkout' : trial ? (free ? 'Start free trial' : 'Get trial license') : free ? 'Get free license' : 'Buy license';
   return <article className={`pricing-panel pricing-offer${trial ? ' pricing-trial' : ''}`} data-product-id={product.id}>
     <div className="pricing-product"><span className="pricing-caption">{trial ? 'Try it with your own workflow' : 'Make it your workspace'}</span><h3>{product.name}</h3><p>{product.description}</p></div>
-    <div className="pricing-purchase"><div className="pricing-amount">{free ? 'Free' : formatIdr(pricing.amount)}{pricing.listAmount > pricing.amount && <span className="pricing-list-price">{formatIdr(pricing.listAmount)}</span>}</div><p className="pricing-payment-note">{free ? 'No card required' : 'One-time payment. No subscription.'}</p>{!free && pricing.displayUsd && <p className="pricing-usd">About {pricing.displayUsd} USD for reference. Checkout charges IDR.</p>}
+    <div className="pricing-purchase"><div className="pricing-amount">{free ? 'Free' : formatIdr(pricing.amount)}{pricing.list_amount > pricing.amount && <span className="pricing-list-price">{formatIdr(pricing.list_amount)}</span>}</div><p className="pricing-payment-note">{free ? 'No card required' : 'One-time payment. No subscription.'}</p>{!free && pricing.display_usd && <p className="pricing-usd">About {pricing.display_usd} USD for reference. Checkout charges IDR.</p>}
       {pricing.promo && <p className="pricing-promo">{pricing.promo.name} <span>Code {pricing.promo.code}</span></p>}
-      <ul className="pricing-terms"><li><CheckIcon size={16} />{duration}</li><li><CheckIcon size={16} />{terms.deviceLimit === 1 ? 'Activate on 1 device' : `Activate on up to ${terms.deviceLimit} devices`}</li>{terms.claimLimit !== null && <li><CheckIcon size={16} />{terms.claimLimit === 1 ? 'One claim' : `Up to ${terms.claimLimit} claims`} per email and installation</li>}</ul>
+      <ul className="pricing-terms"><li><CheckIcon size={16} />{duration}</li><li><CheckIcon size={16} />{terms.device_limit === 1 ? 'Activate on 1 device' : `Activate on up to ${terms.device_limit} devices`}</li>{terms.claim_limit !== null && <li><CheckIcon size={16} />{terms.claim_limit === 1 ? 'One claim' : `Up to ${terms.claim_limit} claims`} per email and installation</li>}</ul>
     </div>
-    <div className="pricing-card-footer">{checkout ? <a className="button primary pricing-buy" href={checkout} data-umami-event={trial ? 'trial-start' : 'checkout-start'} data-umami-event-product={product.id}>{action}<ArrowUpRightIcon size={16} /></a> : <span className="pricing-unavailable">{product.simulatedPayment ? 'Test checkout is unavailable here' : trial ? 'Trial is temporarily unavailable' : 'Checkout is not available yet'}</span>}<p className="pricing-delivery">{free ? 'Get your key, then download and activate Thoock.' : 'Your license key is issued after payment.'}</p></div>
+    <div className="pricing-card-footer">{checkout ? <a className="button primary pricing-buy" href={checkout} data-umami-event={trial ? 'trial-start' : 'checkout-start'} data-umami-event-product={product.id}>{action}<ArrowUpRightIcon size={16} /></a> : <span className="pricing-unavailable">{product.simulated_payment ? 'Test checkout is unavailable here' : trial ? 'Trial is temporarily unavailable' : 'Checkout is not available yet'}</span>}<p className="pricing-delivery">{free ? 'Get your key, then download and activate Thoock.' : 'Your license key is issued after payment.'}</p></div>
   </article>;
 }
 
@@ -60,7 +60,7 @@ export default function PricingSection() {
   const payment = typeof window === 'undefined' ? null : paymentOrigin(configuredPaymentOrigin, window.location.href);
   const localPage = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
   // Keep trial first regardless of the catalog's creation order. IDs and terms remain API-owned.
-  const products = state.status === 'ready' ? [...state.products].sort((a, b) => Number(b.licenseTerms.entitlement === 'trial') - Number(a.licenseTerms.entitlement === 'trial')) : [];
+  const products = state.status === 'ready' ? [...state.products].sort((a, b) => Number(b.license_terms.entitlement === 'trial') - Number(a.license_terms.entitlement === 'trial')) : [];
   if (!visible) return null;
   return <section className="section pricing-section container" id="pricing" aria-labelledby="pricing-title">
     <div className="pricing-heading"><span className="section-kicker">A workspace for your whole process</span><h2 id="pricing-title">Find your flow.<br />Make it yours.</h2><p>From the first opportunity to the final package. Choose a license, get your key, and bring your next batch into Thoock.</p></div>
