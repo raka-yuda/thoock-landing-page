@@ -62,10 +62,10 @@ test('shows live catalog pricing and links the returned product ID to checkout',
   await expect(card).toBeVisible();
   await expect(card).toContainText('50.000');
   await expect(card).toContainText('150.000');
-  await expect(card).toContainText('EARLY20');
+  await expect(card).toContainText('67% off');
   await expect(card).toContainText('Checkout charges IDR');
-  await expect(card.getByRole('link', { name: 'Buy license' })).toHaveAttribute('href', product.checkout_url);
-  await expect(card.getByRole('link', { name: 'Buy license' })).toHaveAttribute('data-umami-event-product', product.id);
+  await expect(card.getByRole('link', { name: 'Get lifetime access' })).toHaveAttribute('href', product.checkout_url);
+  await expect(card.getByRole('link', { name: 'Get lifetime access' })).toHaveAttribute('data-umami-event-product', product.id);
 });
 
 test('never offers checkout when the service disables it or returns a mismatched product URL', async ({ page }) => {
@@ -79,25 +79,31 @@ test('never offers checkout when the service disables it or returns a mismatched
   await expect(page.locator('#pricing .pricing-unavailable')).toHaveCount(2);
 });
 
-test('hides pricing and returns navigation to downloads when the service fails', async ({ page }) => {
-  await page.route(`${paymentOrigin}/api/pricing`, route => route.fulfill({ status: 503, json: {} }));
+test('shows a retry state and recovers when the service returns', async ({ page }) => {
+  let available = false;
+  await page.route(`${paymentOrigin}/api/pricing`, route => available
+    ? route.fulfill({ json: { products: [trial] } })
+    : route.fulfill({ status: 503, json: {} }));
   await page.goto(siteUrl);
-  await expect(page.locator('#root')).toHaveAttribute('data-hydrated', 'true');
-  await expect(page.locator('.hero-actions .primary')).toHaveAttribute('href', '#download');
-  await expect(page.locator('#pricing')).toHaveCount(0);
-  await expect(page.locator('a[href$="#pricing"]')).toHaveCount(0);
+  const retry = page.getByRole('button', { name: 'Retry pricing' });
+  await expect(retry).toBeVisible();
+  await expect(page.locator('.pricing-offer')).toHaveCount(0);
+  available = true;
+  await retry.click();
+  await expect(page.getByRole('link', { name: 'Try for free' })).toBeVisible();
 });
 
 test('accepts a zero-price trial alongside paid pricing and preserves separate checkout identities', async ({ page }) => {
   await page.route(`${paymentOrigin}/api/pricing`, route => route.fulfill({ json: { products: [product, trial] } }));
   await page.goto(siteUrl);
   await expect(page.locator('#pricing [data-product-id]').first()).toHaveAttribute('data-product-id', trial.id);
+  await expect(page.locator('#pricing .primary-button__face')).toHaveCount(2);
   const card = page.locator(`[data-product-id="${trial.id}"]`);
   await expect(card).toContainText('Free');
   await expect(card).toContainText('7 days from your first activation');
   await expect(card).toContainText('Activate on 1 device');
   await expect(card).toContainText('One claim per email and installation');
-  const start = card.getByRole('link', { name: 'Start free trial' });
+  const start = card.getByRole('link', { name: 'Try for free' });
   await expect(start).toHaveAttribute('href', trial.checkout_url);
   await expect(start).toHaveAttribute('data-umami-event', 'trial-start');
   await expect(start).toHaveAttribute('data-umami-event-product', trial.id);
@@ -105,7 +111,7 @@ test('accepts a zero-price trial alongside paid pricing and preserves separate c
   await expect(page.locator('.hero-actions .primary')).not.toHaveAttribute('download');
   await expect(page.locator('.hero-actions .text-link')).toHaveAttribute('href', '#tutorial');
   await expect(page.locator('#pricing')).toContainText('Research opportunities');
-  await expect(page.locator('#pricing')).toContainText('AI provider usage is billed separately');
+  await expect(page.locator('#pricing')).toContainText('Bring your own AI provider keys. Provider charges and limits apply.');
   for (const theme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: theme as 'light' | 'dark' });
     for (const width of [320, 390, 768, 1440]) {
@@ -122,7 +128,7 @@ test('reads trial terms from the API and does not hardcode duration or product I
   await page.goto(siteUrl);
   await expect(page.locator('#pricing')).toContainText('14 days from license issuance');
   await expect(page.locator('#pricing')).toContainText('Activate on up to 2 devices');
-  await expect(page.getByRole('link', { name: 'Start free trial' })).toHaveAttribute('href', changed.checkout_url);
+  await expect(page.getByRole('link', { name: 'Try for free' })).toHaveAttribute('href', changed.checkout_url);
 });
 
 test('a disabled or unsafe trial URL never becomes a claim link', async ({ page }) => {
@@ -138,17 +144,61 @@ test('a disabled or unsafe trial URL never becomes a claim link', async ({ page 
 test('negative prices are rejected rather than presented as free trials', async ({ page }) => {
   await page.route(`${paymentOrigin}/api/pricing`, route => route.fulfill({ json: { products: [{ ...trial, pricing: { ...trial.pricing, amount: -1 } }] } }));
   await page.goto(siteUrl);
-  await expect(page.locator('.hero-actions .primary')).toHaveAttribute('href', '#download');
-  await expect(page.locator('#pricing')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Retry pricing' })).toBeVisible();
   await expect(page.locator('#pricing .pricing-buy')).toHaveCount(0);
 });
 
-test('hides pricing if the service does not respond within eight seconds', async ({ page }) => {
+test('offers a retry if the service does not respond within eight seconds', async ({ page }) => {
   await page.clock.install();
   await page.route(`${paymentOrigin}/api/pricing`, () => {});
   await page.goto(siteUrl);
   await expect(page.locator('#root')).toHaveAttribute('data-hydrated', 'true');
   await page.clock.fastForward(8100);
-  await expect(page.locator('#pricing')).toHaveCount(0);
-  await expect(page.locator('.nav-download')).toHaveAttribute('href', '/#download');
+  await expect(page.getByRole('button', { name: 'Retry pricing' })).toBeVisible();
+});
+
+test('orders the four tiers and only highlights an active Lifetime offer', async ({ page }) => {
+  const weekly = {
+    ...product, id: 'weekly-catalog-id', name: 'Weekly Pass',
+    license_terms: { ...product.license_terms, entitlement: 'weekly', duration_days: 7 },
+    pricing: { ...product.pricing, amount: 10000, list_amount: 20000, promo: { ...product.pricing.promo, remaining: null } },
+    checkout_url: `${paymentOrigin}/?product=weekly-catalog-id&promo=LAUNCH`,
+  };
+  const monthly = {
+    ...weekly, id: 'monthly-catalog-id', name: 'Monthly Pass', description: 'Catalog copy for ongoing batches.',
+    license_terms: { ...weekly.license_terms, entitlement: 'monthly', duration_days: 30 },
+    pricing: { ...weekly.pricing, amount: 30000, list_amount: 60000, promo: { ...weekly.pricing.promo, ends_at: '2000-01-01T00:00:00Z' } },
+  };
+  const lifetime = { ...product, pricing: { ...product.pricing, amount: 75000, list_amount: 300000 } };
+  const configuredTrial = {
+    ...trial,
+    name: 'Thoock 3-day trial',
+    license_terms: { ...trial.license_terms, id: 'three-days-trial', entitlement: 'custom-trial', duration_days: 3 },
+  };
+  await page.route(`${paymentOrigin}/api/pricing`, route => route.fulfill({ json: { products: [lifetime, monthly, weekly, configuredTrial] } }));
+  await page.goto(siteUrl);
+  await expect(page.locator('.pricing-offer h3')).toHaveText(['Thoock 3-day trial', 'Weekly Pass', 'Monthly Pass', 'Thoock Lifetime License']);
+  const trialCard = page.locator('[data-product-id="thoock-trial"]');
+  await expect(trialCard.getByRole('link', { name: 'Try for free' })).toHaveAttribute('href', trial.checkout_url);
+  await expect(trialCard).toContainText('3 days from your first activation');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const weeklyCard = page.locator('[data-product-id="weekly-catalog-id"]');
+  const trialBounds = (await trialCard.boundingBox())!;
+  const weeklyBounds = (await weeklyCard.boundingBox())!;
+  expect(trialBounds.width).toBeCloseTo(weeklyBounds.width, 0);
+  expect(trialBounds.y).toBeCloseTo(weeklyBounds.y, 0);
+  expect(trialBounds.x).toBeLessThan(weeklyBounds.x);
+  await expect(page.locator('.pricing-featured')).toContainText('Launch price limited to 20 purchases.');
+  await expect(page.locator('.pricing-featured')).toContainText('75% off');
+  await expect(page.getByRole('link', { name: 'Get weekly pass' })).toHaveAttribute('href', weekly.checkout_url);
+  const monthlyCard = page.locator('[data-product-id="monthly-catalog-id"]');
+  await expect(monthlyCard).toContainText(monthly.description);
+  await expect(monthlyCard.locator('.pricing-amount')).toContainText('60.000');
+  await expect(monthlyCard.locator('.pricing-promo')).toHaveCount(0);
+  await expect(page.locator('.pricing-offer')).toHaveCount(4);
+  for (const width of [1440, 768, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.locator('.pricing-offers').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
 });
