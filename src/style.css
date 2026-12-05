@@ -170,13 +170,24 @@
 .tutorial-heading>p { max-width:310px; font-size:14px; line-height:1.8; color:var(--muted); }
 .tutorial-duration { display:block; margin-top:12px; font-size:11px; }
 .tutorial-player { padding:7px; border:1px solid var(--line); border-radius:18px; background:var(--raised); box-shadow:var(--panel-shadow); }
-.tutorial-player video { display:block; width:100%; height:auto; aspect-ratio:16/9; border-radius:11px; background:#f1f6f2; }
-.tutorial-player video:focus-visible { outline:2px solid var(--green); outline-offset:5px; }
+.tutorial-player :is(button,iframe) { display:block; width:100%; height:auto; aspect-ratio:16/9; border-radius:11px; background:#f1f6f2; }
+.tutorial-player :is(button,iframe):focus-visible { outline:2px solid var(--green); outline-offset:5px; }
+.tutorial-player iframe { border:0; }
+.tutorial-play { position:relative; padding:0; border:0; overflow:hidden; }
+.tutorial-play img { width:100%; height:100%; object-fit:contain; }
+.tutorial-play span {
+  position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%);
+  display:grid; place-items:center; width:62px; height:52px;
+  border-radius:12px; background:#242b26; color:#fafbf9; box-shadow:var(--shadow);
+}
+.tutorial-play:hover span { background:#303833; }
+.tutorial-youtube { min-height:44px; margin-top:4px; text-decoration:underline; text-underline-offset:4px; }
+
 @media(max-width:767px) {
   .tutorial-heading { display:block; margin-bottom:24px; }
   .tutorial-heading>p { margin-top:18px; max-width:100%; font-size:13px; }
   .tutorial-player { padding:4px; border-radius:12px; }
-  .tutorial-player video { border-radius:7px; }
+  .tutorial-player :is(button,iframe) { border-radius:7px; }
   .header-brand { gap:6px; }
 }
 @media(max-width:370px) { .nav-download-name { display:none; } }
