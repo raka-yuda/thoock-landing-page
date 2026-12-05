@@ -3,6 +3,7 @@ import './fonts.css';
 import './style.css';
 import './features.css';
 import './pricing.css';
+import './buttons.css';
 
 installDownloadTracking();
 

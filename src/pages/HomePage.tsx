@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { PrimaryLink } from '../components/PrimaryLink';
 import { usePricingAvailability } from '../PricingAvailability';
 import { downloadAnalytics } from '../analytics';
 import ArrowDownIcon from 'lucide-react/dist/esm/icons/arrow-down.mjs';
+import PlayIcon from 'lucide-react/dist/esm/icons/play.mjs';
 import ArrowDownRightIcon from 'lucide-react/dist/esm/icons/arrow-down-right.mjs';
 import ArrowUpRightIcon from 'lucide-react/dist/esm/icons/arrow-up-right.mjs';
 import CaretDownIcon from 'lucide-react/dist/esm/icons/chevron-down.mjs';
@@ -64,7 +66,7 @@ function Hero() {
     <div className="hero-copy"><LaunchEmblem />
       <h1 id="hero-title">Your stock-content workflow.<br /> <span>All together.</span></h1>
       <p>Research the opportunity. Shape the brief. Generate or import images, review the results, and prepare an Adobe Stock package.</p>
-      <div className="hero-actions"><a className="button primary large" href={pricingEnabled ? "#pricing" : "#download"}>{pricingEnabled ? "Try Thoock" : "Download Thoock"} <ArrowUpRightIcon size={18} /></a><a className="text-link" href="#tutorial">Watch the walkthrough <ArrowDownIcon size={16} /></a></div>
+      <div className="hero-actions"><PrimaryLink className="large" href={pricingEnabled ? "#pricing" : "#download"}>{pricingEnabled ? "Try Thoock" : "Download Thoock"} <ArrowUpRightIcon size={18} /></PrimaryLink><a className="large text-link demo-button" href="#tutorial">Watch demo <PlayIcon size={16} /></a></div>
       <p className="hero-note">{pricingEnabled ? "Choose a trial or paid license to get started. Your own AI keys." : "Local workspace. Your own AI keys."}<span className="hero-release-info">v{latestUpdate.version} for macOS and Windows · AI provider usage billed separately.</span></p>
     </div>
     <div className="hero-scene">
@@ -92,7 +94,7 @@ function DownloadPanel() {
   return <section className="section container download-section" id="download" aria-labelledby="download-title"><div className="download-panel"><div className="download-copy"><div className="download-emblem"><img src="/thoock-icon.svg" width="72" height="72" alt="" /></div><h2 id="download-title">Make room for<br /> your next batch.</h2><p>Already have a trial or paid license?<br className="desktop-break" /> Download the app and activate it with your key.</p><span className="download-detail"><CheckIcon size={15} /> Trial or paid license key required</span><a className="latest-update-link" href="/changelog/"><span className="latest-update-version">Latest update: v{latestUpdate.version}</span><span>Updated {formatUpdateDate(latestUpdate.date)} <ArrowUpRightIcon size={12} /></span></a></div><div className="platforms">{releases.map(release => {
     const Logo = release.platform === 'macOS' ? AppleLogoIcon : WindowsLogoIcon;
     return <div className="platform" key={release.platform}><span className="platform-logo"><Logo size={27} /></span><div className="platform-info"><h3>Thoock for {release.platform}</h3><p>{release.architecture} / v{release.version} / {formatFileSize(release.bytes)}</p></div>
-      {release.available ? <a className="button primary platform-download" {...downloadAnalytics(release, 'downloads')} href={release.url} download={release.url.split('/').pop()}><DownloadSimpleIcon size={16} />Download for {release.platform}</a> : <span className="unavailable">Download not available yet</span>}
+      {release.available ? <PrimaryLink className="platform-download" {...downloadAnalytics(release, 'downloads')} href={release.url} download={release.url.split('/').pop()}><DownloadSimpleIcon size={16} />Download for {release.platform}</PrimaryLink> : <span className="unavailable">Download not available yet</span>}
       <p className="platform-release-note">{release.note}</p>
       {release.alternativeUrl && <a className="alternative-download" {...downloadAnalytics(release, 'downloads', release.alternativeUrl)} href={release.alternativeUrl} download={release.alternativeUrl.split('/').pop()}>Download ZIP instead <ArrowDownIcon size={12} /></a>}
     </div>;

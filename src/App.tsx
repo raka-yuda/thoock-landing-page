@@ -1,3 +1,4 @@
+import { PrimaryLink } from './components/PrimaryLink';
 import { PricingAvailabilityProvider, usePricingAvailability } from './PricingAvailability';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
@@ -19,7 +20,7 @@ function ThemeToggle() {
 
 function Header({ changelogPage = false }: { changelogPage?: boolean }) {
   const { visible: pricingEnabled } = usePricingAvailability();
-  return <header className="header"><div className="header-inner"><Brand /><nav aria-label="Main navigation"><a href="/#workflow">Workflow</a><a href="/#workspace">Your workspace</a>{pricingEnabled && <a href="/#pricing">Pricing</a>}<a href="/changelog/" aria-current={changelogPage ? 'page' : undefined}>Changelog</a><a href="/#faq">FAQ</a></nav><div className="header-actions"><ThemeToggle /><a className="button primary nav-download" aria-label={pricingEnabled ? "Try Thoock" : "Download Thoock"} href={pricingEnabled ? "/#pricing" : "/#download"}><span className="nav-download-label">{pricingEnabled ? "Try Thoock" : <>Download<span className="nav-download-name"> Thoock</span></>}</span><ArrowUpRightIcon size={16} /></a></div></div></header>;
+  return <header className="header"><div className="header-inner"><Brand /><nav aria-label="Main navigation"><a href="/#workflow">Workflow</a><a href="/#workspace">Your workspace</a>{pricingEnabled && <a href="/#pricing">Pricing</a>}<a href="/changelog/" aria-current={changelogPage ? 'page' : undefined}>Changelog</a><a href="/#faq">FAQ</a></nav><div className="header-actions"><ThemeToggle /><PrimaryLink className="nav-download" aria-label={pricingEnabled ? "Try Thoock" : "Download Thoock"} href={pricingEnabled ? "/#pricing" : "/#download"}><span className="nav-download-label">{pricingEnabled ? "Try Thoock" : <>Download<span className="nav-download-name"> Thoock</span></>}</span><ArrowUpRightIcon size={16} /></PrimaryLink></div></div></header>;
 }
 
 function Footer() {
