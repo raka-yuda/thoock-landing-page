@@ -1,74 +1,133 @@
+import { PrimaryLink } from './PrimaryLink';
 import { usePricingAvailability } from '../PricingAvailability';
 import { useEffect, useState } from 'react';
 import ArrowUpRightIcon from 'lucide-react/dist/esm/icons/arrow-up-right.mjs';
-import CheckIcon from 'lucide-react/dist/esm/icons/check.mjs';
-import SearchIcon from 'lucide-react/dist/esm/icons/search.mjs';
-import BookIcon from 'lucide-react/dist/esm/icons/book-open.mjs';
-import ImagesIcon from 'lucide-react/dist/esm/icons/images.mjs';
-import ScanIcon from 'lucide-react/dist/esm/icons/scan-eye.mjs';
-import FileIcon from 'lucide-react/dist/esm/icons/file-spreadsheet.mjs';
-import FolderIcon from 'lucide-react/dist/esm/icons/folder.mjs';
 import { configuredPaymentOrigin, pricingEnabled, checkoutHref, formatIdr, parseCatalog, paymentOrigin, type CatalogProduct } from '../pricing';
 
-type PricingState = { status: 'loading' } | { status: 'ready'; products: CatalogProduct[] };
-const strengths = [
-  { icon: SearchIcon, title: 'Find a direction', copy: 'Research opportunities and keep promising topics close to the work.' },
-  { icon: BookIcon, title: 'Give each batch a brief', copy: 'Turn ideas into commercial briefs before you start creating.' },
-  { icon: ImagesIcon, title: 'Create or bring your own', copy: 'Generate image candidates or import your existing images and videos.' },
-  { icon: ScanIcon, title: 'Review before you submit', copy: 'Inspect quality, make decisions, and refine titles and keywords together.' },
-  { icon: FileIcon, title: 'Prepare the final package', copy: 'Export files and metadata for your stock submission workflow.' },
-  { icon: FolderIcon, title: 'Keep your work connected', copy: 'Organize briefs, images, and export history in a local desktop workspace.' },
-];
+type PricingState = { status: 'loading' | 'error' } | { status: 'ready'; products: CatalogProduct[] };
+const tierActions = {
+  trial: 'Try for free',
+  weekly: 'Get weekly pass',
+  monthly: 'Get monthly pass',
+  lifetime: 'Get lifetime access',
+};
+const tierOrder = Object.keys(tierActions);
+
+type Tier = keyof typeof tierActions;
+
+function productTier({ id, license_terms: terms, pricing }: CatalogProduct): Tier | undefined {
+  if (Object.hasOwn(tierActions, terms.entitlement)) return terms.entitlement as Tier;
+  // Catalog operators can configure the entitlement on the original trial SKU.
+  if (pricing.list_amount === 0 && terms.duration_days !== null &&
+    (id === 'thoock-trial' || terms.eligibility_group === 'thoock-trial')) return 'trial';
+}
+
+function tierRank(product: CatalogProduct) {
+  const tier = productTier(product);
+  return tier ? tierOrder.indexOf(tier) : tierOrder.length;
+}
+
+function promoActive({ amount, list_amount, promo }: CatalogProduct['pricing']) {
+  return amount < list_amount && promo !== null && promo.remaining !== 0 &&
+    (promo.ends_at === null || Date.parse(promo.ends_at) > Date.now());
+}
 
 function Offer({ product, payment, localPage }: { product: CatalogProduct; payment: URL | null; localPage: boolean }) {
   const { license_terms: terms, pricing } = product;
-  const trial = terms.entitlement === 'trial';
-  const free = pricing.amount === 0;
-  const checkout = payment && (!product.simulated_payment || localPage) ? checkoutHref(product, payment) : null;
-  const duration = terms.duration_days === null ? 'No license expiry' : `${terms.duration_days} days from ${terms.starts_on === 'first_activation' ? 'your first activation' : 'license issuance'}`;
-  const action = product.simulated_payment ? 'Try test checkout' : trial ? (free ? 'Start free trial' : 'Get trial license') : free ? 'Get free license' : 'Buy license';
-  return <article className={`pricing-panel pricing-offer${trial ? ' pricing-trial' : ''}`} data-product-id={product.id}>
-    <div className="pricing-product"><span className="pricing-caption">{trial ? 'Try it with your own workflow' : 'Make it your workspace'}</span><h3>{product.name}</h3><p>{product.description}</p></div>
-    <div className="pricing-purchase"><div className="pricing-amount">{free ? 'Free' : formatIdr(pricing.amount)}{pricing.list_amount > pricing.amount && <span className="pricing-list-price">{formatIdr(pricing.list_amount)}</span>}</div><p className="pricing-payment-note">{free ? 'No card required' : 'One-time payment. No subscription.'}</p>{!free && pricing.display_usd && <p className="pricing-usd">About {pricing.display_usd} USD for reference. Checkout charges IDR.</p>}
-      {pricing.promo && <p className="pricing-promo">{pricing.promo.name} <span>Code {pricing.promo.code}</span></p>}
-      <ul className="pricing-terms"><li><CheckIcon size={16} />{duration}</li><li><CheckIcon size={16} />{terms.device_limit === 1 ? 'Activate on 1 device' : `Activate on up to ${terms.device_limit} devices`}</li>{terms.claim_limit !== null && <li><CheckIcon size={16} />{terms.claim_limit === 1 ? 'One claim' : `Up to ${terms.claim_limit} claims`} per email and installation</li>}</ul>
+  const kind = productTier(product);
+  const trial = kind === 'trial';
+  const lifetime = kind === 'lifetime';
+  const launch = promoActive(pricing);
+  const featured = lifetime && launch;
+  const amount = launch ? pricing.amount : pricing.list_amount;
+  const free = amount === 0;
+  const checkout = payment && (launch || pricing.amount === pricing.list_amount) && (!product.simulated_payment || localPage) ? checkoutHref(product, payment) : null;
+  const duration = terms.duration_days === null ? 'Permanent access' : `${terms.duration_days} days from ${terms.starts_on === 'first_activation' ? 'your first activation' : 'license issuance'}`;
+  const action = product.simulated_payment ? 'Try test checkout' : kind ? tierActions[kind] : free ? 'Get free license' : 'Get access';
+  return <article className={`pricing-offer${featured ? ' pricing-featured' : ''}`} data-product-id={product.id}>
+    <div className="pricing-product">
+      <h3>{product.name}</h3>
+      {product.description.trim() && <p>{product.description}</p>}
     </div>
-    <div className="pricing-card-footer">{checkout ? <a className="button primary pricing-buy" href={checkout} data-umami-event={trial ? 'trial-start' : 'checkout-start'} data-umami-event-product={product.id}>{action}<ArrowUpRightIcon size={16} /></a> : <span className="pricing-unavailable">{product.simulated_payment ? 'Test checkout is unavailable here' : trial ? 'Trial is temporarily unavailable' : 'Checkout is not available yet'}</span>}<p className="pricing-delivery">{free ? 'Get your key, then download and activate Thoock.' : 'Your license key is issued after payment.'}</p></div>
+    <ul className="pricing-terms">
+      <li><strong>{duration}</strong></li>
+      <li>{terms.device_limit === 1 ? 'Activate on 1 device' : `Activate on up to ${terms.device_limit} devices`}</li>
+      {trial && terms.claim_limit !== null && <li>{terms.claim_limit === 1 ? 'One claim' : `Up to ${terms.claim_limit} claims`} per email and installation</li>}
+    </ul>
+    <div className="pricing-purchase">
+      <div className="pricing-amount">{free ? 'Free' : formatIdr(amount)}{launch && <del className="pricing-list-price">{formatIdr(pricing.list_amount)}</del>}</div>
+      {launch && <span className="pricing-promo">Launch · {Math.round((1 - amount / pricing.list_amount) * 100)}% off</span>}
+      {featured && <p className="pricing-payment-note">Launch price limited to 20 purchases.</p>}
+      {!free && amount === pricing.amount && pricing.display_usd && <p className="pricing-payment-note">About {pricing.display_usd} USD. Checkout charges IDR.</p>}
+    </div>
+    <div className="pricing-card-footer">
+      {checkout ? <PrimaryLink className="pricing-buy" href={checkout} data-umami-event={trial ? 'trial-start' : 'checkout-start'} data-umami-event-product={product.id}>{action}<ArrowUpRightIcon size={16} /></PrimaryLink> : <span className="pricing-unavailable">{product.simulated_payment ? 'Test checkout is unavailable here' : trial ? 'Trial is temporarily unavailable' : 'Checkout is not available yet'}</span>}
+    </div>
   </article>;
 }
 
 export default function PricingSection() {
   const [state, setState] = useState<PricingState>({ status: 'loading' });
   const { visible, setVisible } = usePricingAvailability();
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!pricingEnabled) return;
     const payment = paymentOrigin(configuredPaymentOrigin, window.location.href);
     if (!payment) { setVisible(false); return; }
     const controller = new AbortController();
     setState({ status: 'loading' });
-    const timeout = window.setTimeout(() => { setVisible(false); controller.abort(); }, 8000);
+    const timeout = window.setTimeout(() => { setState({ status: 'error' }); controller.abort(); }, 8000);
     fetch(new URL('/api/pricing', payment), { cache: 'no-store', signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error(`Pricing request failed: ${response.status}`);
         return parseCatalog(await response.json());
       })
-      .then(products => { if (!controller.signal.aborted) { setState({ status: 'ready', products }); setVisible(products.length > 0); } })
-      .catch(() => { if (!controller.signal.aborted) setVisible(false); })
+      .then(products => { if (!controller.signal.aborted) { setState({ status: 'ready', products });  } })
+      .catch(() => { if (!controller.signal.aborted) setState({ status: 'error' }); })
       .finally(() => window.clearTimeout(timeout));
     return () => { window.clearTimeout(timeout); controller.abort(); };
-  }, [setVisible]);
+  }, [attempt, setVisible]);
   const payment = typeof window === 'undefined' ? null : paymentOrigin(configuredPaymentOrigin, window.location.href);
   const localPage = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
-  // Keep trial first regardless of the catalog's creation order. IDs and terms remain API-owned.
-  const products = state.status === 'ready' ? [...state.products].sort((a, b) => Number(b.license_terms.entitlement === 'trial') - Number(a.license_terms.entitlement === 'trial')) : [];
+  const products = state.status === 'ready' ? state.products : [];
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+    const expiries = state.products.filter(product => promoActive(product.pricing))
+      .flatMap(({ pricing }) => pricing.promo?.ends_at ? [Date.parse(pricing.promo.ends_at)] : []);
+    if (!expiries.length) return;
+    const timer = window.setTimeout(() => {
+      setState({ status: 'loading' });
+      setAttempt(value => value + 1);
+    },
+      Math.min(2_147_483_647, Math.max(0, Math.min(...expiries) - Date.now())));
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  const ordered = [...products].sort((a, b) => tierRank(a) - tierRank(b));
   if (!visible) return null;
   return <section className="section pricing-section container" id="pricing" aria-labelledby="pricing-title">
-    <div className="pricing-heading"><span className="section-kicker">A workspace for your whole process</span><h2 id="pricing-title">Find your flow.<br />Make it yours.</h2><p>From the first opportunity to the final package. Choose a license, get your key, and bring your next batch into Thoock.</p></div>
-    <div className="pricing-offers" aria-live="polite" aria-busy={state.status === 'loading'}>
-      {state.status === 'loading' && <div className="pricing-panel pricing-loading" role="status"><span className="pricing-placeholder pricing-placeholder-title" /><span className="pricing-placeholder pricing-placeholder-copy" /><span className="pricing-placeholder pricing-placeholder-price" /><span className="pricing-placeholder pricing-placeholder-button" /><span className="sr-only">Checking current pricing</span></div>}
-      {state.status === 'ready' && (products.length ? products.map(product => <Offer key={product.id} product={product} payment={payment} localPage={localPage} />) : <div className="pricing-panel pricing-message"><div><h3>No licenses available right now.</h3><p>Check back for available licenses. Existing license holders can still download the app.</p></div></div>)}
+    <div className="pricing-heading">
+      <h2 id="pricing-title">Choose your access.</h2>
+      <p>Research opportunities, review batches, and prepare stock submissions in one workspace.</p>
     </div>
-    <div className="pricing-strengths"><h3>More than a place to add keywords.</h3><div className="pricing-strengths-grid">{strengths.map(({ icon: Icon, title, copy }) => <div className="pricing-strength" key={title}><span className="material-icon"><Icon size={20} /></span><div><h4>{title}</h4><p>{copy}</p></div></div>)}</div><p className="pricing-provider-note">Bring your own AI keys. The license covers Thoock; AI provider usage is billed separately. Provider-backed actions send relevant content to the service you choose.</p></div>
-    <p className="pricing-existing">Already have a trial or paid license? <a href="/#download">Download Thoock <ArrowUpRightIcon size={13} /></a></p>
+    <div className="pricing-panel">
+      <div className="pricing-offers" aria-live="polite" aria-busy={state.status === 'loading'}>
+        {state.status === 'loading' && <div className="pricing-loading" role="status">
+          <span className="sr-only">Checking current pricing</span>
+          {tierOrder.map(tier => <div className="pricing-skeleton" key={tier} aria-hidden="true">
+            <span className="pricing-placeholder pricing-placeholder-title" />
+            <span className="pricing-placeholder pricing-placeholder-copy" />
+            <span className="pricing-placeholder pricing-placeholder-price" />
+            <span className="pricing-placeholder pricing-placeholder-button" />
+          </div>)}
+        </div>}
+        {state.status === 'error' && <div className="pricing-message"><p>Couldn’t load current pricing.</p><button className="button" onClick={() => { setState({ status: 'loading' }); setAttempt(value => value + 1); }}>Retry pricing</button></div>}
+        {state.status === 'ready' && (products.length ? ordered.map(product =>
+          <Offer key={product.id} product={product} payment={payment} localPage={localPage} />) : <div className="pricing-message"><div><h3>No licenses available right now.</h3><p>Check back for available licenses. Existing license holders can still download the app.</p></div></div>)}
+      </div>
+      <div className="pricing-summary">
+        <p><strong>Same features. Different durations. No subscriptions.</strong></p>
+        <p>Bring your own AI provider keys. Provider charges and limits apply.</p>
+      </div>
+    </div>
   </section>;
 }

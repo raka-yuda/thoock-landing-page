@@ -1,0 +1,49 @@
+/* Primary links share one stationary hit target and a moving graphite face. */
+.button.primary,
+.button.primary:hover,
+.button.primary:active {
+  display:inline-flex; align-items:stretch; justify-content:center;
+  min-height:var(--primary-height,44px); padding:0 0 4px;
+  border:0; border-radius:12px; appearance:none;
+  background:transparent; color:#fafbf9; box-shadow:none;
+  transform:none; filter:none; opacity:1; transition:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.button.primary.large { --primary-height:50px; --primary-padding:23px; }
+.button.primary.pricing-buy { --primary-height:48px; }
+.button.primary::after { content:none; }
+.primary-button__face {
+  --rim-color:#38413b;
+  --rim:3px;
+  --shadow-y:5px;
+  --highlight:rgb(255 255 255 / 24%);
+  --inner-shade:transparent;
+  display:flex; flex:1; align-items:center; justify-content:center; gap:10px;
+  min-height:calc(var(--primary-height,44px) - 4px);
+  padding:0 var(--primary-padding,18px); border:1px solid #171d19; border-radius:12px;
+  background:linear-gradient(180deg,#303833 0%,#242b26 42%,#191f1b 100%);
+  box-shadow:inset 0 1px 0 var(--highlight),inset 0 -1px 0 rgb(255 255 255 / 7%),inset 0 2px 4px var(--inner-shade),0 var(--rim) 0 var(--rim-color),0 var(--shadow-y) 5px -2px rgb(20 32 24 / 30%);
+  transition:transform 130ms ease-out,box-shadow 130ms ease-out,filter 130ms ease-out;
+}
+.primary-button__face>svg { flex:none; opacity:.9; }
+@media(hover:hover) and (pointer:fine) {
+  .button.primary:hover:not(:active) .primary-button__face {
+    --rim:4.5px; --shadow-y:7px; transform:translateY(-1.5px);
+  }
+}
+.button.primary:active .primary-button__face {
+  --rim:1.5px; --shadow-y:3.5px;
+  --highlight:rgb(255 255 255 / 5%);
+  --inner-shade:rgb(0 0 0 / 24%);
+  transform:translateY(1.5px); filter:brightness(.82); transition-duration:65ms;
+}
+.button.primary:focus-visible { outline:2px solid #397457; outline-offset:4px; }
+@media(prefers-reduced-motion:reduce) {
+  .primary-button__face { transition:none; }
+  .button.primary:hover:not(:active) .primary-button__face,
+  .button.primary:active .primary-button__face { transform:none; }
+}
+
+.hero-actions .demo-button { min-width:240px; min-height:50px; padding:0 23px; font-size:14px; text-decoration:underline;  text-underline-position: under; display: flex; align-items: center; justify-content: center;}
+
+@media(max-width:370px) { .hero-actions .demo-button { width:100%; font-size:13px; } }
