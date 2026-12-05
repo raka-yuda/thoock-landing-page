@@ -1,15 +1,15 @@
 import { test, expect } from '@playwright/test';
 
 test('primary download buttons keep a stable target while their face and content move together', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // Skip page entrances on mount. Re-enable motion for the button alone
+  // after scrolling so a late IntersectionObserver callback cannot move its parent.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('#root')).toHaveAttribute('data-hydrated', 'true');
-  // Keep the long scroll to the download section from moving the button out
-  // from under the pointer while this test measures its hover transform.
-  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+  await page.evaluate(() => document.fonts.ready);
   const button = page.locator('.platform-download').first();
   await button.scrollIntoViewIfNeeded();
-  await expect.poll(() => page.locator('.download-panel').evaluate(el => el.getAnimations().length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const alignment = () => button.evaluate(el => {
     const icon = el.querySelector('svg')!.getBoundingClientRect();
     const label = [...el.querySelector('.primary-button__face')!.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())!;
