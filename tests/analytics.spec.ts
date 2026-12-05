@@ -69,7 +69,7 @@ test('tracking configuration is optional and included once on each production pa
     }
   }
   // The download works even if the tracker is absent or blocked.
-  const link = page.locator('.release-entry').first().locator('a[download]').first();
+  const link = page.locator('.release-entry a[download]').first();
   const filename = await link.getAttribute('download');
   const pending = page.waitForEvent('download');
   await link.click();

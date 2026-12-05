@@ -1,24 +1,32 @@
 import { test, expect } from '@playwright/test';
 
-test('tutorial loads only on play and supports captions, playback, and seeking', async ({ page }) => {
+test('tutorial loads YouTube only after Play and offers a direct watch link', async ({ page }) => {
+  const videoId = 'tUZWcQ-UvGQ';
+  const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`;
   const mediaRequests: string[] = [];
-  page.on('request', request => { if (request.url().endsWith('.mp4')) mediaRequests.push(request.url()); });
-  await page.goto('http://127.0.0.1:4173/');
-  const video = page.locator('#tutorial video');
-  await video.scrollIntoViewIfNeeded();
-  await expect(video).toHaveAttribute('preload', 'none');
-  await expect(video).not.toHaveAttribute('autoplay');
-  await expect(video.locator('track')).toHaveAttribute('kind', 'captions');
-  await expect(video.locator('track')).toHaveAttribute('src', '/videos/thoock-tutorial.vtt');
-  expect(mediaRequests).toEqual([]);
-  await video.evaluate(async (el: HTMLVideoElement) => { el.muted = true; await el.play(); });
-  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0.1);
-  const metadata = await video.evaluate(async (el: HTMLVideoElement) => {
-    await new Promise<void>(resolve => { el.addEventListener('seeked', () => resolve(), { once: true }); el.currentTime = 120; });
-    el.pause();
-    return { duration: el.duration, width: el.videoWidth, height: el.videoHeight, error: el.error };
+  page.on('request', request => {
+    if (request.url().startsWith(embedUrl) || request.url().endsWith('.mp4')) {
+      mediaRequests.push(request.url());
+    }
   });
-  expect(metadata.duration).toBeGreaterThan(147);
-  expect(metadata.duration).toBeLessThan(149);
-  expect(metadata).toMatchObject({ width: 1920, height: 1080, error: null });
+  await page.route(`${embedUrl}**`, route => route.fulfill({ body: '<title>Tutorial embed fixture</title>' }));
+  await page.setViewportSize({ width:390, height:844 });
+  await page.goto('http://127.0.0.1:4173/');
+
+  const tutorial = page.locator('#tutorial');
+  const play = tutorial.getByRole('button', { name:'Play the Thoock tutorial' });
+  await play.scrollIntoViewIfNeeded();
+  await expect(tutorial.locator('iframe')).toHaveCount(0);
+  await expect(tutorial.getByRole('link', { name:'Watch on YouTube' })).toHaveAttribute('href', `https://www.youtube.com/watch?v=${videoId}`);
+  expect(mediaRequests).toEqual([]);
+
+  const embedRequest = page.waitForRequest(request => request.url().startsWith(embedUrl));
+  await play.focus();
+  await play.press('Enter');
+  const url = new URL((await embedRequest).url());
+  expect(url.searchParams.get('controls')).toBe('0');
+  expect(url.searchParams.get('playsinline')).toBe('1');
+  const player = tutorial.locator('iframe');
+  await expect(player).toHaveAttribute('title', 'Thoock desktop workflow tutorial');
+  expect(await tutorial.evaluate(section => section.scrollWidth <= section.clientWidth)).toBe(true);
 });

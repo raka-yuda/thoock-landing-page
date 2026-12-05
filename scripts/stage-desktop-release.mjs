@@ -19,7 +19,8 @@ const desktop = resolve(landing, values.desktop);
 const json = async path => JSON.parse(await readFile(path, 'utf8'));
 const pkg = await json(join(desktop, 'package.json'));
 const version = pkg.version;
-assert.match(version, /^\d+\.\d+\.\d+$/, 'Use a stable three-part preview version');
+assert.match(version, /^\d+\.\d+\.\d+$/, 'Use a three-part release version');
+const preview = version.startsWith('0.');
 assert.equal((await json(join(desktop, 'src-tauri/tauri.conf.json'))).version, version);
 assert.equal((await json(join(desktop, 'package-lock.json'))).version, version);
 const cargo = await readFile(join(desktop, 'src-tauri/Cargo.toml'), 'utf8');
@@ -119,7 +120,7 @@ try {
     try { sourceHash.update(file + '\0'); sourceHash.update(createHash('sha256').update(await readFile(join(desktop, file))).digest()); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  const provenance = { product: 'Thoock', version, buildType: 'release-preview', builtAt: new Date().toISOString(), sourceRevision: git('rev-parse', 'HEAD'), sourceHasUncommittedChanges: Boolean(git('status', '--porcelain')), sourceSnapshotSha256: sourceHash.digest('hex'), verification: {
+  const provenance = { product: 'Thoock', version, buildType: preview ? 'release-preview' : 'release', builtAt: new Date().toISOString(), sourceRevision: git('rev-parse', 'HEAD'), sourceHasUncommittedChanges: Boolean(git('status', '--porcelain')), sourceSnapshotSha256: sourceHash.digest('hex'), verification: {
     frontendBuild: true, uiUnitTestsPassed: results.numPassedTests,
     macOSCodeSignature: signatureKind, macOSNotarized: false, macOSArchiveIntegrity: 'verified', macOSExecutableMinimumOS: minimumOS,
     windowsAppPE, windowsInstallerPE, windowsNativeCi, windowsRuntimeTested: false, workspaceDataIncluded: false,
@@ -131,7 +132,11 @@ try {
       platform: artifact.platform,
       architecture: artifact.platform === 'macOS' ? 'Apple silicon (ARM64)' : '64-bit (x64)',
       url: artifact.url, bytes: artifact.bytes, sha256: artifact.sha256,
-      note: artifact.platform === 'macOS' ? `Release preview. ${signingNote}; not notarized. Apple silicon. Background removal requires macOS 13.3 or later.` : 'Release preview. Unsigned installer; Windows runtime testing is pending.',
+      note: (preview ? 'Release preview. ' : '') + (
+        artifact.platform === 'macOS'
+          ? `${signingNote}; not notarized. Apple silicon. Background removal requires macOS 13.3 or later.`
+          : `${windowsInstallerPE.authenticodePresent ? 'Installer has an Authenticode signature.' : 'Unsigned installer.'} Windows runtime testing is pending.`
+      ),
       ...(artifact.platform === 'macOS' ? { alternativeUrl: artifacts.find(item => item.format === 'zip').url } : {}),
     };
   }

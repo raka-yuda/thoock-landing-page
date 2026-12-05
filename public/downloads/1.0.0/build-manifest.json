@@ -1,0 +1,61 @@
+{
+  "product": "Thoock",
+  "version": "1.0.0",
+  "buildType": "release",
+  "builtAt": "2026-12-05T20:03:50.518Z",
+  "sourceRevision": "0031d33a3e026351315eaf243702df96b1ad62ba",
+  "sourceHasUncommittedChanges": false,
+  "sourceSnapshotSha256": "7a8a41511314d787ab4adfb8cd1d3ab3eddfec607b9c20cd42881dfe48a4b0ee",
+  "verification": {
+    "frontendBuild": true,
+    "uiUnitTestsPassed": 88,
+    "macOSCodeSignature": "verified-local-certificate",
+    "macOSNotarized": false,
+    "macOSArchiveIntegrity": "verified",
+    "macOSExecutableMinimumOS": "11.0",
+    "windowsAppPE": {
+      "machine": "0x8664",
+      "authenticodePresent": false
+    },
+    "windowsInstallerPE": {
+      "machine": "0x14c",
+      "authenticodePresent": false
+    },
+    "windowsNativeCi": {
+      "runUrl": "https://github.com/raka-yuda/thoock-desktop-app/actions/runs/47560919458",
+      "sourceRevision": "0031d33a3e026351315eaf243702df96b1ad62ba",
+      "artifactSha256": "9cb46b9dd961cf7514fe50e71ffac626c5b671ce24e86ee822def8a995ff975b"
+    },
+    "windowsRuntimeTested": false,
+    "workspaceDataIncluded": false
+  },
+  "artifacts": [
+    {
+      "filename": "Thoock_1.0.0_macos_arm64.dmg",
+      "url": "/downloads/1.0.0/Thoock_1.0.0_macos_arm64.dmg",
+      "platform": "macOS",
+      "architecture": "arm64",
+      "format": "dmg",
+      "bytes": 24958543,
+      "sha256": "bd5bec7ba8624f833284fb39bbdbdeb2a5e0fdfa1a4a2067f87b32b3ff76a1a3"
+    },
+    {
+      "filename": "Thoock_1.0.0_macos_arm64.zip",
+      "url": "/downloads/1.0.0/Thoock_1.0.0_macos_arm64.zip",
+      "platform": "macOS",
+      "architecture": "arm64",
+      "format": "zip",
+      "bytes": 24879758,
+      "sha256": "c453bc01fabaa052c1d37d79b99331420ef9539e9c581df8ac3c0632d7597cd8"
+    },
+    {
+      "filename": "Thoock_1.0.0_windows_x64_setup.exe",
+      "url": "/downloads/1.0.0/Thoock_1.0.0_windows_x64_setup.exe",
+      "platform": "Windows",
+      "architecture": "x64",
+      "format": "nsis",
+      "bytes": 23206470,
+      "sha256": "9cb46b9dd961cf7514fe50e71ffac626c5b671ce24e86ee822def8a995ff975b"
+    }
+  ]
+}

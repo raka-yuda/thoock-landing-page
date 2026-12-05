@@ -7,7 +7,7 @@ test('production serves the shared release manifest and matching download links'
   const manifest = await response.json();
   expect(manifest.schemaVersion).toBe(1);
   await page.goto('http://127.0.0.1:4173/#download');
-  await expect(page.locator('.header-brand .beta-badge')).toHaveCount(manifest.version.split('.')[0] === '0' ? 1 : 0);
+  await expect(page.locator('.header .beta-badge')).toHaveCount(0);
   await expect(page.locator('main .beta-badge')).toHaveCount(0);
   for (const release of Object.values(manifest.downloads) as { url: string; bytes: number; sha256: string }[]) {
     await expect(page.locator(`#download a.platform-download[href="${release.url}"]`)).toBeVisible();
@@ -27,7 +27,7 @@ test('changelog preserves downloads for every archived release', async ({ page }
   expect(index.versions).toContain('0.2.0');
   expect(index.versions).toContain('0.1.0');
   await page.goto(`${base}/changelog/`);
-  await expect(page.locator('.header-brand .beta-badge')).toHaveCount(latest.version.split('.')[0] === '0' ? 1 : 0);
+  await expect(page.locator('.header .beta-badge')).toHaveCount(0);
   for (const version of index.versions) {
     const manifest = await (await page.request.get(`${base}/releases/${version}.json`)).json();
     const entry = page.locator(`[id="v${version}"]`);
