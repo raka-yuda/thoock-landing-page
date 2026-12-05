@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { BetaBadge } from './BetaBadge';
 import { latestUpdate } from './changelog';
 import type { ReactNode } from 'react';
+import ArrowUpIcon from 'lucide-react/dist/esm/icons/arrow-up.mjs';
 import ArrowUpRightIcon from 'lucide-react/dist/esm/icons/arrow-up-right.mjs';
 import MoonIcon from 'lucide-react/dist/esm/icons/moon.mjs';
 import SunIcon from 'lucide-react/dist/esm/icons/sun.mjs';
@@ -24,7 +25,32 @@ function Header({ changelogPage = false }: { changelogPage?: boolean }) {
 }
 
 function Footer() {
-  return <footer className="footer container"><div className="footer-top"><Brand small /><p>A desktop workspace for stock-photo and footage creators.</p><a className="text-link" href="/#download">Downloads</a><a href="/changelog/" className="text-link footer-changelog">Changelog <ArrowUpRightIcon size={15} /></a><a href="#top" className="text-link">Back to top <ArrowUpRightIcon size={15} /></a></div><nav className="footer-policies" aria-label="Policies and support"><a href="/terms/">Terms &amp; Conditions</a><a href="/refund-policy/">Refund Policy</a><a href="/privacy/">Privacy Policy</a><a href="mailto:help@thoock.ryuda.me">Contact support</a></nav><div className="footer-bottom"><span>Made for the work between an idea and an image.</span><span>Independent of stock agencies. Built for your workflow.</span></div></footer>;
+  return <footer className="footer">
+    <div className="container">
+      <div className="footer-top">
+        <div className="footer-identity">
+          <Brand small />
+          <p>A desktop workspace for stock-photo and footage creators.</p>
+        </div>
+        <nav className="footer-links" aria-label="Product">
+          <h2>Product</h2>
+          <a href="/#download">Downloads</a>
+          <a href="/changelog/">Changelog</a>
+        </nav>
+        <nav className="footer-links" aria-label="Policies and support">
+          <h2>Support</h2>
+          <a href="mailto:help@thoock.ryuda.me">Contact support</a>
+          <a href="/terms/">Terms &amp; Conditions</a>
+          <a href="/refund-policy/">Refund Policy</a>
+          <a href="/privacy/">Privacy Policy</a>
+        </nav>
+      </div>
+      <div className="footer-bottom">
+        <p>Independent of stock agencies.</p>
+        <a href="#top">Back to top <ArrowUpIcon size={14} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </footer>;
 }
 export default function App({ pathname, children, onHydrated }: { pathname?: string; children: ReactNode; onHydrated?: () => void }) {
   const path = pathname ?? (typeof window === 'undefined' ? '/' : window.location.pathname);
