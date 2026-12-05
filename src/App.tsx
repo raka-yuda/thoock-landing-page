@@ -1,7 +1,5 @@
 import { PricingAvailabilityProvider, usePricingAvailability } from './PricingAvailability';
 import { useEffect } from 'react';
-import { BetaBadge } from './BetaBadge';
-import { latestUpdate } from './changelog';
 import type { ReactNode } from 'react';
 import ArrowUpIcon from 'lucide-react/dist/esm/icons/arrow-up.mjs';
 import ArrowUpRightIcon from 'lucide-react/dist/esm/icons/arrow-up-right.mjs';
@@ -21,7 +19,7 @@ function ThemeToggle() {
 
 function Header({ changelogPage = false }: { changelogPage?: boolean }) {
   const { visible: pricingEnabled } = usePricingAvailability();
-  return <header className="header"><div className="header-inner"><div className="header-brand"><Brand /><BetaBadge version={latestUpdate.version} /></div><nav aria-label="Main navigation"><a href="/#workflow">Workflow</a><a href="/#workspace">Your workspace</a>{pricingEnabled && <a href="/#pricing">Pricing</a>}<a href="/changelog/" aria-current={changelogPage ? 'page' : undefined}>Changelog</a><a href="/#faq">FAQ</a></nav><div className="header-actions"><ThemeToggle /><a className="button primary nav-download" aria-label={pricingEnabled ? "Try Thoock" : "Download Thoock"} href={pricingEnabled ? "/#pricing" : "/#download"}><span className="nav-download-label">{pricingEnabled ? "Try Thoock" : <>Download<span className="nav-download-name"> Thoock</span></>}</span><ArrowUpRightIcon size={16} /></a></div></div></header>;
+  return <header className="header"><div className="header-inner"><Brand /><nav aria-label="Main navigation"><a href="/#workflow">Workflow</a><a href="/#workspace">Your workspace</a>{pricingEnabled && <a href="/#pricing">Pricing</a>}<a href="/changelog/" aria-current={changelogPage ? 'page' : undefined}>Changelog</a><a href="/#faq">FAQ</a></nav><div className="header-actions"><ThemeToggle /><a className="button primary nav-download" aria-label={pricingEnabled ? "Try Thoock" : "Download Thoock"} href={pricingEnabled ? "/#pricing" : "/#download"}><span className="nav-download-label">{pricingEnabled ? "Try Thoock" : <>Download<span className="nav-download-name"> Thoock</span></>}</span><ArrowUpRightIcon size={16} /></a></div></div></header>;
 }
 
 function Footer() {

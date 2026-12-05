@@ -25,6 +25,7 @@ function downloads(release: ReleaseManifest): Release[] {
 }
 // Latest is shared with the desktop checker; archived manifests keep old links stable.
 export const releases = downloads(manifest as ReleaseManifest);
+export const latestReleaseVersion = manifest.version;
 export const releaseHistory = (history as ReleaseManifest[]).map(release => ({
   version: release.version, downloads: downloads(release), checksumsUrl: `/downloads/${release.version}/SHA256SUMS.txt`,
 }));

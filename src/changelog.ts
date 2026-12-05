@@ -2,6 +2,26 @@
 // Source: thoock-desktop-app/package.json and docs/IMPLEMENTATION_STATUS.md.
 export const changelog = [
   {
+    version: '1.0.0',
+    date: '2026-12-06',
+    status: 'Stable',
+    title: 'From idea to stock-ready delivery.',
+    summary: 'Create editable stills and motion, plan around upcoming occasions, and prepare images and footage for more agencies in one workspace.',
+    highlights: [
+      { label: 'Create stills and motion', text: 'Start with image and video examples, generate editable HTML/CSS or SVG designs, and refine them with revisions that use the current design. Search your library, preview the result, and render a still or video locally.' },
+      { label: 'Plan around real occasions', text: 'Browse the Event Calendar by market and category, see what comes after your selected date, and bring an occasion into research or a commercial brief.' },
+      { label: 'Bring and edit your own images', text: 'Import images directly into Review for metadata and quality checks. Crop and adjust them, reuse edits, and keep the original intact.' },
+      { label: 'Deliver to more agencies', text: 'Prepare image and video packages with the agency CSVs you select. The workflow now includes Getty editorial metadata and additional video CSV profiles.' },
+      { label: 'Keep track of background work', text: 'See active and completed work in Activity, find request details in provider logs, and follow guided restart steps after restoring a backup.' },
+      { label: 'Manage your license in Thoock', text: 'Activate with a trial or purchased key and verify it in Settings → Profile. The new shorter keys and previously issued keys both work.' },
+    ],
+    details: [
+      'Image generation offers more aspect ratios and controls based on the selected provider and model.',
+      'About & updates supports signed in-app installation when a compatible feed is available. A full download is used when a delta cannot be applied.',
+    ],
+    availability: 'To upgrade from 0.4.0, back up your workspace, close Thoock, and use the installer for your platform.',
+  },
+  {
     version: '0.4.0',
     date: '2026-10-23',
     status: 'Beta',
@@ -141,7 +161,11 @@ export const changelog = [
     availability: 'Download the v0.1.0 release preview for Apple silicon Macs (ARM64) or Windows x64. The macOS build is ad hoc signed and not notarized; the Windows installer is unsigned and runtime testing is pending.',
   },
 ];
-export const latestUpdate = changelog[0];
+export function releaseNotesFor(version: string) {
+  const entry = changelog.find(item => item.version === version);
+  if (!entry) throw new Error(`Missing release notes for Thoock ${version}.`);
+  return entry;
+}
 export function formatUpdateDate(date: string) {
   return new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 }

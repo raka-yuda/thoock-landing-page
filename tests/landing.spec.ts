@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { latestUpdate } from '../src/changelog';
+import { releaseNotesFor } from '../src/changelog';
 const currentRelease = async () => JSON.parse(await readFile('public/releases/latest.json', 'utf8'));
 
 test('feature board presents features and opens real screenshots', async ({ page }) => {
@@ -75,6 +75,8 @@ test('reduced motion and mobile platform visitors remain usable',async({page})=>
 
 
 test('changelog is a separate page with working navigation and version permalinks', async ({ page }) => {
+  const { version } = await currentRelease();
+  const latestUpdate = releaseNotesFor(version);
   await page.goto('/');
   await expect(page.locator('.release-history')).toHaveCount(0);
   const latest = page.locator('#download .latest-update-link');
@@ -89,11 +91,19 @@ test('changelog is a separate page with working navigation and version permalink
   await expect(history.getByText('Latest update', {exact:true})).toBeVisible();
   await expect(history.locator('time').first()).toHaveAttribute('datetime', latestUpdate.date);
   await expect(history.getByText('Release preview', {exact:true}).first()).toBeVisible();
-  await expect(history.getByRole('heading', {name:'Also in this update'}).first()).toBeVisible();
+  const stable = history.locator('#v1\\.0\\.0');
+  await expect(stable.getByRole('heading', { name: 'Create stills and motion' })).toBeVisible();
+  await expect(stable.getByRole('heading', { name: 'Deliver to more agencies' })).toBeVisible();
+  if (version !== '1.0.0') {
+    await expect(stable.getByText('Coming soon', { exact: true })).toBeVisible();
+    await expect(stable.locator('a[download]')).toHaveCount(0);
+  }
   await page.getByRole('link', {name:'Link to version 0.1.0'}).click();
   await expect(page).toHaveURL(/#v0\.1\.0$/);
   await page.reload();
-  await expect(history.getByText('Operating-system credential storage and redacted provider logs.')).toBeVisible();
+  const archivedNote = page.getByText('Operating-system credential storage and redacted provider logs.');
+  await history.locator('.release-notes').filter({ has: archivedNote }).locator('summary').click();
+  await expect(archivedNote).toBeVisible();
   await page.getByRole('navigation').getByRole('link', {name:'Workflow', exact:true}).click();
   await expect(page).toHaveURL(/\/#workflow$/);
   await expect(page.getByRole('heading', {name:'One idea. Many possibilities. One place to bring it together.'})).toBeVisible();

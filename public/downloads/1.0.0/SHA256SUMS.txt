@@ -1,0 +1,3 @@
+bd5bec7ba8624f833284fb39bbdbdeb2a5e0fdfa1a4a2067f87b32b3ff76a1a3  Thoock_1.0.0_macos_arm64.dmg
+c453bc01fabaa052c1d37d79b99331420ef9539e9c581df8ac3c0632d7597cd8  Thoock_1.0.0_macos_arm64.zip
+9cb46b9dd961cf7514fe50e71ffac626c5b671ce24e86ee822def8a995ff975b  Thoock_1.0.0_windows_x64_setup.exe

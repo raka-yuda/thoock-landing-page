@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { usePricingAvailability } from '../PricingAvailability';
 import { downloadAnalytics } from '../analytics';
 import ArrowDownIcon from 'lucide-react/dist/esm/icons/arrow-down.mjs';
@@ -16,11 +17,32 @@ import KeyIcon from 'lucide-react/dist/esm/icons/key-round.mjs';
 import ShieldCheckIcon from 'lucide-react/dist/esm/icons/shield-check.mjs';
 import WindowsLogoIcon from 'lucide-react/dist/esm/icons/panels-top-left.mjs';
 import AppleLogoIcon from 'lucide-react/dist/esm/icons/laptop.mjs';
-import { releases, formatFileSize, checksumsUrl } from '../releases';
-import { latestUpdate, formatUpdateDate } from '../changelog';
+import { releases, latestReleaseVersion, formatFileSize, checksumsUrl } from '../releases';
+import { releaseNotesFor, formatUpdateDate } from '../changelog';
 import FeatureShowcase from '../FeatureShowcase';
 import TutorialSection from '../components/TutorialSection';
 import PricingSection from '../components/PricingSection';
+
+const latestUpdate = releaseNotesFor(latestReleaseVersion);
+
+function LaunchEmblem() {
+  const [celebrate, setCelebrate] = useState(false);
+  useEffect(() => {
+    if (latestReleaseVersion !== '1.0.0') return;
+
+    const launchStart = Date.parse(`${latestUpdate.date}T00:00:00+07:00`);
+    const now = Date.now();
+    setCelebrate(now >= launchStart && now < launchStart + 86_400_000);
+  }, []);
+
+  return <div className="app-emblem">
+    <img src="/thoock-icon.svg" alt="" width="76" height="76" />
+    {celebrate && <span className="launch-confetti" aria-hidden="true">{
+      Array.from({ length: 12 }, (_, index) =>
+        <i key={index} style={{ rotate: `${index * 30}deg` }} />)
+    }</span>}
+  </div>;
+}
 
 const questions = [
   ['What is Thoock?', 'Thoock is a desktop workspace for stock-photo and footage creators. Research topics, write commercial briefs, generate image candidates, review images and videos, and prepare Adobe Stock and Shutterstock metadata in one workflow.'],
@@ -39,7 +61,7 @@ const questions = [
 function Hero() {
   const { visible: pricingEnabled } = usePricingAvailability();
   return <section className="hero" aria-labelledby="hero-title">
-    <div className="hero-copy"><div className="app-emblem"><img src="/thoock-icon.svg" alt="" width="76" height="76" /></div>
+    <div className="hero-copy"><LaunchEmblem />
       <h1 id="hero-title">Your stock-content workflow.<br /> <span>All together.</span></h1>
       <p>Research the opportunity. Shape the brief. Generate or import images, review the results, and prepare an Adobe Stock package.</p>
       <div className="hero-actions"><a className="button primary large" href={pricingEnabled ? "#pricing" : "#download"}>{pricingEnabled ? "Try Thoock" : "Download Thoock"} <ArrowUpRightIcon size={18} /></a><a className="text-link" href="#tutorial">Watch the walkthrough <ArrowDownIcon size={16} /></a></div>

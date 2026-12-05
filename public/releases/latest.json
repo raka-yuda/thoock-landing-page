@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "version": "0.4.0",
-  "notes": "Thoock 0.4.0 — local image tools and smoother review workflows\n\nA shared Beta release for Apple silicon macOS and Windows x64. Save a workspace backup before updating; the installer leaves workspace data, provider keys, preferences, and downloaded models in place.\n\nCreate and review\n- Add optional local image upscaling with Real-ESRGAN at 2× or 4×. Processing stays on this device after the model download, preserves transparency, and requires explicit review before applying the result.\n- Manage background-removal and upscaling models together in Settings → Image tools with measured downloads, cancellation, retry-safe caching, and retained license notices.\n- Download reviewed images and open the destination folder directly from the save notification. Existing files are replaced safely after confirmation by the native save dialog.\n- Add a brief from an opportunity by choosing manual entry or AI-assisted creation first; the selected opportunity remains connected to either flow.\n\nReliability and security\n- Local model files and shared runtimes use pinned HTTPS hosts, SHA-256 verification, bounded paths, atomic persistence, and cancellation checks.\n- Image processing keeps originals immutable and preserves alpha through previews and exports. Human review and metadata checks remain required before approval.\n- Toast actions remain usable above review dialogs, and local model progress uses the shared centered operation UI.\n\nInstallation\nClose Thoock and install 0.4.0 over the previous version. macOS is signed with the local release certificate and is not notarized; Windows is unsigned. Updates remain browser downloads followed by manual installation. Older installers remain archived.\n\nVerification limits\nAutomated native, unit, and browser tests cover the model lifecycle, image bounds, cancellation, downloads, save receipts, and brief creation flow. Windows installer execution, runtime inference, and upgrade behavior still require verification on a real Windows desktop.\n",
+  "version": "1.0.0",
+  "notes": "Thoock 1.0.0 — From idea to stock-ready delivery\n\n- Create stills and motion. Start with image or video examples, generate editable HTML/CSS or SVG designs, and revise with the current design as context. Search your saved designs, preview the result, and render a still or video on your device.\n- Plan around real occasions. Browse the Event Calendar by market and category, see what follows the date you pick, and carry the occasion into research or a commercial brief.\n- Bring your own images and edit them. Import existing images straight into Review for metadata and quality checks. Crop and adjust images, save reusable edits, and keep the original intact.\n- Prepare more agencies from one workspace. Review images and footage together and package media and CSVs for your selected agencies. Getty editorial metadata and additional video CSV profiles are now part of the workflow.\n- See work across the app. Activity gives background jobs and their results one place to go, with provider logs available for diagnostics. Backup and restore guide you through restarting into the recovered workspace.\n- Activate and manage your license. Use a trial or purchased key, including the new shorter format, and check your activation from Settings → Profile. Existing keys remain valid.\n\nUpgrading from 0.4.0: back up your workspace, close Thoock, and use the installer for your platform. After installing, About & updates supports signed in-app updates when a compatible feed is available, with a full download when a delta cannot be applied.\n",
   "notesUrl": "/changelog/",
   "downloads": {
     "darwin-aarch64": {
       "platform": "macOS",
       "architecture": "Apple silicon (ARM64)",
-      "url": "/downloads/0.4.0/Thoock_0.4.0_macos_arm64.dmg",
-      "bytes": 23956600,
-      "sha256": "03ea2c50f3f1defa4635b5ee342b5c5ff9825acb800c1fbb281eed2f739e609d",
-      "note": "Release preview. Signed with a local certificate; not notarized. Apple silicon. Background removal requires macOS 13.3 or later.",
-      "alternativeUrl": "/downloads/0.4.0/Thoock_0.4.0_macos_arm64.zip"
+      "url": "/downloads/1.0.0/Thoock_1.0.0_macos_arm64.dmg",
+      "bytes": 24958543,
+      "sha256": "bd5bec7ba8624f833284fb39bbdbdeb2a5e0fdfa1a4a2067f87b32b3ff76a1a3",
+      "note": "Signed with a local certificate; not notarized. Apple silicon. Background removal requires macOS 13.3 or later.",
+      "alternativeUrl": "/downloads/1.0.0/Thoock_1.0.0_macos_arm64.zip"
     },
     "windows-x86_64": {
       "platform": "Windows",
       "architecture": "64-bit (x64)",
-      "url": "/downloads/0.4.0/Thoock_0.4.0_windows_x64_setup.exe",
-      "bytes": 22456830,
-      "sha256": "45c1f069ec0c39cc4616ec72cbf626dd6d7b85ce455194acacd6d6dfc56a0634",
-      "note": "Release preview. Unsigned installer; Windows runtime testing is pending."
+      "url": "/downloads/1.0.0/Thoock_1.0.0_windows_x64_setup.exe",
+      "bytes": 23206470,
+      "sha256": "9cb46b9dd961cf7514fe50e71ffac626c5b671ce24e86ee822def8a995ff975b",
+      "note": "Unsigned installer. Windows runtime testing is pending."
     }
   }
 }
