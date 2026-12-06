@@ -38,7 +38,7 @@ function Footer() {
         </nav>
         <nav className="footer-links" aria-label="Policies and support">
           <h2>Support</h2>
-          <a href="mailto:help@thoock.ryuda.me">Contact support</a>
+          <a href="mailto:care@thoock.ryuda.me">Contact support</a>
           <a href="/terms/">Terms &amp; Conditions</a>
           <a href="/refund-policy/">Refund Policy</a>
           <a href="/privacy/">Privacy Policy</a>
