@@ -4,18 +4,14 @@ import XIcon from 'lucide-react/dist/esm/icons/x.mjs';
 import './features.css';
 
 const previews = {
-  research: { image: 'research', title: 'Research opportunities', caption: 'Opportunities', alt: 'Full Thoock window showing research topics, buyers, and opportunity scores.', width: 1200, height: 829 },
-  brief: { image: 'brief', title: 'Commercial briefs', caption: 'Commercial briefs', alt: 'Full Thoock window showing commercial briefs, buyers, prompts, and linked images.', width: 1100, height: 760 },
-  researchAi: { image: 'research-ai', title: 'AI-assisted research', caption: 'Research with AI', alt: 'Full Thoock window with the AI research dialog open.', width: 1100, height: 760 },
-  generate: { image: 'generate', title: 'Image generation', caption: 'Generate or import', alt: 'Full Thoock window with image generation settings and existing-image import.', width: 1200, height: 829 },
-  review: { image: 'review-queue', title: 'Image review', caption: 'Review and decide', alt: 'Full Thoock review window with candidate images, checks, metadata, and decisions.', width: 1500, height: 1036 },
-  export: { image: 'export', title: 'Export preparation', caption: 'Prepare the package', alt: 'Full Thoock export window with approved images and metadata ready for packaging.', width: 1200, height: 829 },
-  dashboard: { image: 'dashboard', title: 'Workspace dashboard', caption: 'The whole workspace', alt: 'Full Thoock dashboard window showing the production pipeline and recent activity.', width: 1200, height: 829 },
-  history: { image: 'generation-history', title: 'Generation history', caption: 'Generation history', alt: 'Full Thoock window showing generation attempts, status, and result checks.', width: 1200, height: 829 },
-  logs: { image: 'provider-logs', title: 'Provider logs', caption: 'Provider activity', alt: 'Full Thoock provider-log window showing operations, status, and duration.', width: 1200, height: 829 },
+  'calendar': { image: 'v1-calendar', title: 'Event Calendar', caption: 'Browse occasions by month.', alt: 'Thoock Event Calendar window. Browse occasions by month.', width: 1200, height: 735 },
+  'event-research': { image: 'v1-event-research', title: 'Event research', caption: 'Edit the research form with occasion context filled in.', alt: 'Thoock Event research window. Edit the research form with occasion context filled in.', width: 1200, height: 735 },
+  'creative': { image: 'v1-creative', title: 'Creative generation', caption: 'A selected example with its draft prompt.', alt: 'Thoock Creative generation window. A selected example with its draft prompt.', width: 1200, height: 735 },
+  'editor': { image: 'v1-editor', title: 'Image editor', caption: 'Preview edits before applying them.', alt: 'Thoock Image editor window. Preview edits before applying them.', width: 1200, height: 735 },
+  'export': { image: 'v1-export', title: 'Export preparation', caption: 'Check agency readiness before packaging.', alt: 'Thoock Export preparation window. Check agency readiness before packaging.', width: 1200, height: 735 },
 };
 type Preview = keyof typeof previews;
-const halfScreen = '(max-width: 767px) calc((100vw - 52px) / 2), (max-width: 1100px) 35vw, 406px';
+const pairedScreen = '(max-width: 767px) calc(100vw - 40px), 50vw';
 const wideScreen = '(max-width: 767px) calc(100vw - 40px), (max-width: 1100px) 85vw, 1040px';
 
 export default function FeatureShowcase() {
@@ -31,7 +27,7 @@ export default function FeatureShowcase() {
     return () => { if (element.open) element.close(); };
   }, [preview]);
 
-  function screenshot(value: Preview, sizes = halfScreen, className = '') {
+  function screenshot(value: Preview, sizes = pairedScreen, className = '') {
     const screen = previews[value];
     return <figure className={`product-screen ${className}`}>
       <button className="feature-preview" onClick={() => setPreview(value)} aria-label={`Enlarge ${screen.title.toLowerCase()} screenshot`}>
@@ -43,27 +39,22 @@ export default function FeatureShowcase() {
   }
 
   return <section className="section container feature-showcase" id="workflow" aria-labelledby="workflow-title">
-    <div className="feature-intro"><span className="section-kicker">A place for the whole process</span><h2 id="workflow-title">One idea. Many possibilities.<br />One place to bring it together.</h2><p>The direction, the images, and the details that make them ready. Keep the whole batch connected.</p></div>
+    <div className="feature-intro"><span className="section-kicker">A place for the whole process</span><h2 id="workflow-title">One idea. Many possibilities.<br />One place to bring it together.</h2><p>Plan around real occasions, create and refine your work, then prepare it for stock agencies.</p></div>
 
     <div className="feature-board">
       <article className="feature-card story-planning" aria-labelledby="planning-title">
-        <div className="story-heading"><h3 id="planning-title">A little direction.<br />A lot more possibility.</h3><p>Your research becomes a brief with a buyer, a purpose, and room to explore. Bring your own ideas or work with your chosen AI provider.</p></div>
-        <div className="story-scene planning-scene">
-          {screenshot('research', '(max-width: 767px) calc(100vw - 40px), 62vw', 'scene-main')}
-          <div className="scene-companions">{screenshot('researchAi', halfScreen)}{screenshot('brief', halfScreen)}</div>
-        </div>
+        <div className="story-heading"><h3 id="planning-title">Plan around real occasions.</h3><p>Browse the Event Calendar by market and category. Carry an occasion into an editable research form, then use your findings to shape a commercial brief.</p></div>
+        <div className="story-scene making-scene">{screenshot('calendar')}{screenshot('event-research')}</div>
       </article>
 
       <article className="feature-card story-making" aria-labelledby="making-title">
-        <div className="story-heading"><h3 id="making-title">Make the possibilities.<br />Keep the ones that matter.</h3><p>Generate with your provider or import existing images. Review the quality, refine the metadata, and give every image your final say.</p></div>
-        <div className="story-scene making-scene">{screenshot('generate', '(max-width: 767px) calc(100vw - 40px), (max-width: 1100px) 46vw, 548px')}{screenshot('review', '(max-width: 767px) calc(100vw - 40px), (max-width: 1100px) 46vw, 548px')}</div>
-        <ul className="story-notes" aria-label="Production features"><li>Your providers and API keys</li><li>Original files kept</li><li>Human review before export</li></ul>
+        <div className="story-heading"><h3 id="making-title">Create, refine, and review.</h3><p>Start an editable Creative design from an example, save revisions, and render stills or video locally. Bring your own images into Review to preview edits, check quality, and refine metadata while keeping the originals.</p></div>
+        <div className="story-scene making-scene">{screenshot('creative')}{screenshot('editor')}</div>
       </article>
 
       <article className="feature-card story-delivery" aria-labelledby="delivery-title">
-        <div className="story-heading"><h3 id="delivery-title">The files. The details.<br />The next batch.</h3><p>Prepare reviewed images and agency CSV metadata for Adobe Stock or Shutterstock. Export video metadata separately, then upload your original footage yourself.</p></div>
-        <div className="story-scene delivery-scene">{screenshot('export', wideScreen, 'delivery-main')}<div className="contact-strip">{screenshot('dashboard', '(max-width: 767px) calc(100vw - 40px), (max-width: 1100px) 30vw, 357px')}{screenshot('history', halfScreen)}{screenshot('logs', halfScreen)}</div></div>
-        <div className="feature-end"><p>Open any screen for a closer look.</p><span>Prepared in Thoock. Uploaded by you.</span></div>
+        <div className="story-heading"><h3 id="delivery-title">Prepare for submission.</h3><p>Check readiness and prepare media and CSVs for destinations such as Adobe Stock, Shutterstock, and iStock / Getty Images via DeepMeta. Submit your work to each agency yourself.</p></div>
+        <div className="story-scene">{screenshot('export', wideScreen)}</div>
       </article>
     </div>
 
