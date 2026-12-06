@@ -33,8 +33,11 @@ function LaunchEmblem() {
     if (latestReleaseVersion !== '1.0.0') return;
 
     const launchStart = Date.parse(`${latestUpdate.date}T00:00:00+07:00`);
+    const launchEnd = new Date(launchStart);
+    // The campaign runs for one calendar month from the Jakarta launch date.
+    launchEnd.setUTCMonth(launchEnd.getUTCMonth() + 1);
     const now = Date.now();
-    setCelebrate(now >= launchStart && now < launchStart + 86_400_000);
+    setCelebrate(now >= launchStart && now < launchEnd.getTime());
   }, []);
 
   return <div className="app-emblem">
