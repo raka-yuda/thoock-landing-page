@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.1",
+  "notes": "Thoock 1.0.1 — Creative preview fix\n\nFixed a blank canvas that could appear in packaged builds even when a Creative design was saved and its preview said it was ready.\n\nAfter updating, reopen the saved design to preview it. There is no need to regenerate it, change licenses, or move your workspace.\n",
+  "notesUrl": "/changelog/",
+  "downloads": {
+    "darwin-aarch64": {
+      "platform": "macOS",
+      "architecture": "Apple silicon (ARM64)",
+      "url": "/downloads/1.0.1/Thoock_1.0.1_macos_arm64.dmg",
+      "bytes": 24953367,
+      "sha256": "0610049be4d316b5577bba1c0d5746ff3ac01589a3ad20ec01796e71449581af",
+      "note": "Signed with a local certificate; not notarized. Apple silicon. Background removal requires macOS 13.3 or later.",
+      "alternativeUrl": "/downloads/1.0.1/Thoock_1.0.1_macos_arm64.zip"
+    },
+    "windows-x86_64": {
+      "platform": "Windows",
+      "architecture": "64-bit (x64)",
+      "url": "/downloads/1.0.1/Thoock_1.0.1_windows_x64_setup.exe",
+      "bytes": 23206906,
+      "sha256": "7f62ef555017bc1a615cf2e22dee540a00eb81890109acaeba8cb6aa39932bec",
+      "note": "Unsigned installer. Windows runtime testing is pending."
+    }
+  }
+}

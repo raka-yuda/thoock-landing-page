@@ -91,12 +91,14 @@ test('changelog is a separate page with working navigation and version permalink
   await expect(history.getByText('Latest update', {exact:true})).toBeVisible();
   await expect(history.locator('time').first()).toHaveAttribute('datetime', latestUpdate.date);
   await expect(history.getByText('Release preview', {exact:true}).first()).toBeVisible();
-  const stable = history.locator('#v1\\.0\\.0');
+  const stable = history.locator('[id="v1.0.0"]');
+  if (version !== '1.0.0') await stable.locator('summary').click();
   await expect(stable.getByRole('heading', { name: 'Create stills and motion' })).toBeVisible();
   await expect(stable.getByRole('heading', { name: 'Deliver to more agencies' })).toBeVisible();
-  if (version !== '1.0.0') {
-    await expect(stable.getByText('Coming soon', { exact: true })).toBeVisible();
-    await expect(stable.locator('a[download]')).toHaveCount(0);
+  if (version === '1.0.1') {
+    const hotfix = history.locator('[id="v1.0.1"]');
+    await expect(hotfix.getByText('Latest update', { exact: true })).toBeVisible();
+    await expect(hotfix.getByRole('heading', { name: 'Open an existing design' })).toBeVisible();
   }
   await page.getByRole('link', {name:'Link to version 0.1.0'}).click();
   await expect(page).toHaveURL(/#v0\.1\.0$/);

@@ -26,7 +26,7 @@ export default function ChangelogPage() {
           </div>)}
           <a className="text-link" href={release.checksumsUrl}>SHA-256 checksums <ArrowRightIcon size={14} /></a>
         </div>}</div>
-        <details className="release-notes" open={entry.version === '1.0.0' || undefined}>
+        <details className="release-notes" open={latest || undefined}>
           <summary>Release notes <ChevronDownIcon size={16} aria-hidden="true" /></summary>
           <div className="release-highlights">{entry.highlights.map(item => <section key={item.label}><h3>{item.label}</h3><p>{item.text}</p></section>)}</div>
           <section className="release-improvements"><h3>Also in this update</h3><ul>{entry.details.map(detail => <li key={detail}>{detail}</li>)}</ul></section>

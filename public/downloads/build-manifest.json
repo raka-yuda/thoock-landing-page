@@ -1,11 +1,11 @@
 {
   "product": "Thoock",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "buildType": "release",
-  "builtAt": "2026-12-05T20:03:50.518Z",
-  "sourceRevision": "0031d33a3e026351315eaf243702df96b1ad62ba",
+  "builtAt": "2026-12-06T16:38:11.505Z",
+  "sourceRevision": "a272377afd9363b8897d31db92eabe979034cff9",
   "sourceHasUncommittedChanges": false,
-  "sourceSnapshotSha256": "7a8a41511314d787ab4adfb8cd1d3ab3eddfec607b9c20cd42881dfe48a4b0ee",
+  "sourceSnapshotSha256": "f7a73fe2e9fc8027cae628764e4e5fdd0ca2bf6fd340cf918dccdd415ea5f6fd",
   "verification": {
     "frontendBuild": true,
     "uiUnitTestsPassed": 88,
@@ -22,40 +22,40 @@
       "authenticodePresent": false
     },
     "windowsNativeCi": {
-      "runUrl": "https://github.com/raka-yuda/thoock-desktop-app/actions/runs/47560919458",
-      "sourceRevision": "0031d33a3e026351315eaf243702df96b1ad62ba",
-      "artifactSha256": "9cb46b9dd961cf7514fe50e71ffac626c5b671ce24e86ee822def8a995ff975b"
+      "runUrl": "https://github.com/raka-yuda/thoock-desktop-app/actions/runs/47672683474",
+      "sourceRevision": "a272377afd9363b8897d31db92eabe979034cff9",
+      "artifactSha256": "7f62ef555017bc1a615cf2e22dee540a00eb81890109acaeba8cb6aa39932bec"
     },
     "windowsRuntimeTested": false,
     "workspaceDataIncluded": false
   },
   "artifacts": [
     {
-      "filename": "Thoock_1.0.0_macos_arm64.dmg",
-      "url": "/downloads/1.0.0/Thoock_1.0.0_macos_arm64.dmg",
+      "filename": "Thoock_1.0.1_macos_arm64.dmg",
+      "url": "/downloads/1.0.1/Thoock_1.0.1_macos_arm64.dmg",
       "platform": "macOS",
       "architecture": "arm64",
       "format": "dmg",
-      "bytes": 24958543,
-      "sha256": "bd5bec7ba8624f833284fb39bbdbdeb2a5e0fdfa1a4a2067f87b32b3ff76a1a3"
+      "bytes": 24953367,
+      "sha256": "0610049be4d316b5577bba1c0d5746ff3ac01589a3ad20ec01796e71449581af"
     },
     {
-      "filename": "Thoock_1.0.0_macos_arm64.zip",
-      "url": "/downloads/1.0.0/Thoock_1.0.0_macos_arm64.zip",
+      "filename": "Thoock_1.0.1_macos_arm64.zip",
+      "url": "/downloads/1.0.1/Thoock_1.0.1_macos_arm64.zip",
       "platform": "macOS",
       "architecture": "arm64",
       "format": "zip",
-      "bytes": 24879758,
-      "sha256": "c453bc01fabaa052c1d37d79b99331420ef9539e9c581df8ac3c0632d7597cd8"
+      "bytes": 24878296,
+      "sha256": "bbed0f432487f967385c70343667b6a441b9aca84e03b5b3e8c0842db8dafa87"
     },
     {
-      "filename": "Thoock_1.0.0_windows_x64_setup.exe",
-      "url": "/downloads/1.0.0/Thoock_1.0.0_windows_x64_setup.exe",
+      "filename": "Thoock_1.0.1_windows_x64_setup.exe",
+      "url": "/downloads/1.0.1/Thoock_1.0.1_windows_x64_setup.exe",
       "platform": "Windows",
       "architecture": "x64",
       "format": "nsis",
-      "bytes": 23206470,
-      "sha256": "9cb46b9dd961cf7514fe50e71ffac626c5b671ce24e86ee822def8a995ff975b"
+      "bytes": 23206906,
+      "sha256": "7f62ef555017bc1a615cf2e22dee540a00eb81890109acaeba8cb6aa39932bec"
     }
   ]
 }

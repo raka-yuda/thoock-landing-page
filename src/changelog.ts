@@ -2,6 +2,20 @@
 // Source: thoock-desktop-app/package.json and docs/IMPLEMENTATION_STATUS.md.
 export const changelog = [
   {
+    version: '1.0.1',
+    date: '2026-12-06',
+    status: 'Stable',
+    title: 'Creative previews show your saved designs again.',
+    summary: 'Fixes blank Creative previews that could show “Preview ready” on installed builds.',
+    highlights: [
+      { label: 'Open an existing design', text: 'Saved stills and motion designs display correctly in the preview after updating.' },
+    ],
+    details: [
+      'Reopen the saved design from Creative generation → Documents. There is no need to regenerate it, change licenses, or move your workspace.',
+    ],
+    availability: 'Close Thoock and install the update for your platform.',
+  },
+  {
     version: '1.0.0',
     date: '2026-12-06',
     status: 'Stable',
