@@ -33,8 +33,11 @@ function LaunchEmblem() {
     if (latestReleaseVersion !== '1.0.0') return;
 
     const launchStart = Date.parse(`${latestUpdate.date}T00:00:00+07:00`);
+    const launchEnd = new Date(launchStart);
+    // The campaign runs for one calendar month from the Jakarta launch date.
+    launchEnd.setUTCMonth(launchEnd.getUTCMonth() + 1);
     const now = Date.now();
-    setCelebrate(now >= launchStart && now < launchStart + 86_400_000);
+    setCelebrate(now >= launchStart && now < launchEnd.getTime());
   }, []);
 
   return <div className="app-emblem">
@@ -47,7 +50,7 @@ function LaunchEmblem() {
 }
 
 const questions = [
-  ['What is Thoock?', 'Thoock is a desktop workspace for stock-photo and footage creators. Research topics, write commercial briefs, generate image candidates, review images and videos, and prepare Adobe Stock and Shutterstock metadata in one workflow.'],
+  ['What is Thoock?', 'Thoock is a desktop workspace for stock-photo and footage creators. Plan around occasions, write briefs, create editable stills and motion, and prepare images and footage for multiple stock agencies.'],
   ['How do I try Thoock?', 'Choose the trial in the pricing section to get your trial license key, then download and activate the desktop app. The current duration, activation timing, and eligibility limits are shown with the offer. AI-powered features use your own provider keys and may incur provider charges.'],
   ['Do I need a Thoock account?', 'No. Thoock Desktop is a single-user workspace that lives on your computer. There is no Thoock sign-in required.'],
   ['Do I need my own API keys?', 'Yes, for provider-backed features. Connect OpenAI, Google Gemini, Anthropic Claude, or OpenRouter for research and metadata, and SnapGen for image generation. Provider usage may incur separate charges. Local research and brief tools work without credentials.'],
@@ -65,14 +68,14 @@ function Hero() {
   return <section className="hero" aria-labelledby="hero-title">
     <div className="hero-copy"><LaunchEmblem />
       <h1 id="hero-title">Your stock-content workflow.<br /> <span>All together.</span></h1>
-      <p>Research the opportunity. Shape the brief. Generate or import images, review the results, and prepare an Adobe Stock package.</p>
+      <p>Plan stock content, create or refine stills and motion, and prepare files and metadata for multiple agencies.</p>
       <div className="hero-actions"><PrimaryLink className="large" href={pricingEnabled ? "#pricing" : "#download"}>{pricingEnabled ? "Try Thoock" : "Download Thoock"} <ArrowUpRightIcon size={18} /></PrimaryLink><a className="large text-link demo-button" href="#tutorial">Watch demo <PlayIcon size={16} /></a></div>
       <p className="hero-note">{pricingEnabled ? "Choose a trial or paid license to get started. Your own AI keys." : "Local workspace. Your own AI keys."}<span className="hero-release-info">v{latestUpdate.version} for macOS and Windows · AI provider usage billed separately.</span></p>
     </div>
     <div className="hero-scene">
-      <div className="floating landscape-window" aria-hidden="true"><img src="/screenshots/dashboard-480.webp" loading="lazy" width="1200" height="829" alt="" /></div>
-      <div className="floating brief-window" aria-hidden="true"><img src="/screenshots/brief-480.webp" loading="lazy" width="1100" height="760" alt="" /></div>
-      <div className="hero-main-window"><img className="hero-screenshot" src="/screenshots/review-queue.webp" srcSet="/screenshots/review-queue-480.webp 480w, /screenshots/review-queue-800.webp 800w, /screenshots/review-queue.webp 1500w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 150px), 1090px" width="1500" height="1036" fetchPriority="high" alt="Thoock review queue showing image candidates, decisions, technical checks, and metadata status." /></div>
+      <div className="floating landscape-window" aria-hidden="true"><img src="/screenshots/v1-dashboard-480.webp" loading="lazy" width="1200" height="735" alt="" /></div>
+      <div className="floating brief-window" aria-hidden="true"><img src="/screenshots/v1-brief-480.webp" loading="lazy" width="1200" height="735" alt="" /></div>
+      <div className="hero-main-window"><img className="hero-screenshot" src="/screenshots/v1-review-queue.webp" srcSet="/screenshots/v1-review-queue-480.webp 480w, /screenshots/v1-review-queue-800.webp 800w, /screenshots/v1-review-queue.webp 1500w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 150px), 1090px" width="1500" height="919" fetchPriority="high" alt="Thoock review queue showing image candidates, decisions, technical checks, and metadata status." /></div>
       <div className="scene-note note-left" aria-hidden="true">less tab-hopping.<ArrowDownRightIcon size={25} /></div>
       <div className="scene-note note-right" aria-hidden="true">more making.<ArrowDownRightIcon size={25} /></div>
     </div>
@@ -85,7 +88,7 @@ function WorkspaceSection() {
     { icon: HardDrivesIcon, title: 'On your computer.', body: 'Your library, briefs, and export history live in a local workspace.' },
     { icon: KeyIcon, title: 'Your providers. Your keys.', body: 'Connect supported services. Credentials stay in your operating-system vault.' },
     { icon: ShieldCheckIcon, title: 'You’re in control.', body: 'Confirm requests before they run. Interrupted attempts are never silently repeated.' },
-    { icon: FolderSimpleIcon, title: 'Made to keep.', body: 'Back up, restore, or move your workspace. Recover deleted work from Trash.' },
+    { icon: FolderSimpleIcon, title: 'Made to keep.', body: 'Track background jobs in Activity. Back up your workspace, follow guided restore steps, or recover deleted work from Trash.' },
   ];
   return <section className="workspace-section" id="workspace"><div className="container workspace-grid"><div className="workspace-copy"><span className="section-kicker"><DesktopIcon size={17} /> A desktop app, through and through</span><h2>Your workspace<br /> stays with you.</h2><p className="section-intro">A little less cloud. A little more yours.<br /> Keep the work close and the process organized.</p><div className="benefits">{benefits.map(item => <div className="benefit" key={item.title}><span className="material-icon"><item.icon size={21} /></span><div><h3>{item.title}</h3><p>{item.body}</p></div></div>)}</div><p className="provider-note">Provider-backed actions send relevant prompts or images to your configured service. Provider usage is billed separately.</p></div><div className="workspace-art"><div className="workspace-icon-tray" aria-hidden="true"><span><FolderSimpleIcon size={42} /></span><span className="tray-main"><img src="/thoock-icon.svg" width="90" height="90" alt="" /></span><span><ImageIcon size={42} /></span></div><img className="workspace-window" src="/screenshots/workspace.webp" srcSet="/screenshots/workspace-480.webp 480w, /screenshots/workspace-800.webp 800w, /screenshots/workspace.webp 1200w" sizes="(max-width: 767px) calc(100vw - 40px), 550px" alt="Thoock desktop general settings with appearance and provider preferences." width="1200" height="829" loading="lazy" /><div className="local-footnote"><ShieldCheckIcon size={16} /><span>Local files. OS-protected keys. Your workspace.</span></div></div></div></section>;
 }

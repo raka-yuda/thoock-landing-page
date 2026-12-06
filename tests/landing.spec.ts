@@ -9,11 +9,11 @@ test('feature board presents features and opens real screenshots', async ({ page
   await page.locator('.feature-board').scrollIntoViewIfNeeded();
   await expect(page.locator('.feature-card')).toHaveCount(3);
   await expect(page.getByRole('tablist')).toHaveCount(0);
-  const enlarge = page.getByRole('button', {name:'Enlarge commercial briefs screenshot'});
+  const enlarge = page.getByRole('button', {name:'Enlarge event calendar screenshot'});
   await enlarge.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('dialog')).toContainText('Commercial briefs');
+  await expect(page.getByRole('dialog')).toContainText('Event Calendar');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(enlarge).toBeFocused();
@@ -68,7 +68,7 @@ test('reduced motion and mobile platform visitors remain usable',async({page})=>
   await page.locator('.feature-board').scrollIntoViewIfNeeded();
   await expect(page.locator('#root')).toHaveAttribute('data-hydrated','true');
   await expect(page.locator('.feature-replay')).toHaveCount(0);
-  await expect(page.getByRole('heading',{name:'Make the possibilities. Keep the ones that matter.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Create, refine, and review.'})).toBeVisible();
   await page.locator('.nav-download').click();
   await expect(page.getByRole('heading',{name:'Make room for your next batch.'})).toBeVisible();
 });
@@ -250,11 +250,11 @@ test('a first button click is preserved while the React chunk is still loading',
 test('mobile loads the selected hero image without also preloading the desktop original',async({browser})=>{
   const page=await browser.newPage({viewport:{width:412,height:823},deviceScaleFactor:1.75,isMobile:true,reducedMotion:'reduce'});
   const requested:string[]=[];
-  page.on('request',request=>{if(request.url().includes('/screenshots/review-queue'))requested.push(new URL(request.url()).pathname);});
+  page.on('request',request=>{if(request.url().includes('/screenshots/v1-review-queue'))requested.push(new URL(request.url()).pathname);});
   await page.goto('http://127.0.0.1:5173');
   await page.waitForFunction(()=>(document.querySelector('.hero-screenshot') as HTMLImageElement)?.complete);
-  expect(requested).toContain('/screenshots/review-queue-800.webp');
-  expect(requested).not.toContain('/screenshots/review-queue.webp');
+  expect(requested).toContain('/screenshots/v1-review-queue-800.webp');
+  expect(requested).not.toContain('/screenshots/v1-review-queue.webp');
   await page.close();
 });
 
@@ -283,8 +283,8 @@ test('appearance follows the system until overridden and synchronizes between ta
 test('screenshot previews expose their name and restore focus across repeated opens', async ({ page }) => {
   await page.goto('/');
   for (const [button, name] of [
-    ['Enlarge commercial briefs screenshot', 'Commercial briefs in Thoock'],
-    ['Enlarge image review screenshot', 'Image review in Thoock'],
+    ['Enlarge event calendar screenshot', 'Event Calendar in Thoock'],
+    ['Enlarge image editor screenshot', 'Image editor in Thoock'],
   ]) {
     const trigger = page.getByRole('button', { name: button });
     await trigger.click();
@@ -303,11 +303,11 @@ test('three visual stories preserve whole windows and open detailed previews on 
   await page.goto('/');
   const stories = page.locator('#workflow');
   await expect(stories.locator('article')).toHaveCount(3);
-  await expect(stories.locator('.feature-preview')).toHaveCount(9);
+  await expect(stories.locator('.feature-preview')).toHaveCount(5);
   await expect(stories.locator('.feature-preview-bar')).toHaveCount(0);
   const words = (await stories.innerText()).trim().split(/\s+/).length;
   expect(words).toBeLessThan(220);
-  for (const name of ['image generation', 'workspace dashboard', 'generation history', 'provider logs', 'ai-assisted research']) {
+  for (const name of ['event calendar', 'event research', 'creative generation', 'image editor', 'export preparation']) {
     const trigger = stories.getByRole('button', { name: `Enlarge ${name} screenshot`, exact: true });
     await trigger.click();
     const dialog = page.getByRole('dialog');

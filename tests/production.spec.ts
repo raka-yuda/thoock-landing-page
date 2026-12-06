@@ -43,8 +43,8 @@ test('production visits fetch only their own page code and mobile-sized changelo
     expect(requested.some(path => path.includes(otherPage) && path.endsWith('.js'))).toBe(false);
     if (route === '/changelog/') {
       await expect(page.locator('.release-figure img')).toHaveJSProperty('complete', true);
-      expect(requested).toContain('/screenshots/review-480.webp');
-      expect(requested).not.toContain('/screenshots/review.webp');
+      expect(requested).toContain('/screenshots/v1-review-queue-480.webp');
+      expect(requested).not.toContain('/screenshots/v1-review-queue.webp');
     }
     await page.close();
   }
