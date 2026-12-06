@@ -12,7 +12,7 @@ test('refund policy is public without JavaScript and linked from the homepage', 
   await expect(page.locator('.policy-content')).toContainText('seven calendar days of successful payment');
   await expect(page.locator('.policy-content')).toContainText('preserves its eligibility');
   await expect(page.locator('.policy-content')).toContainText('not reimbursed by Thoock');
-  await expect(page.locator('.policy-content a').first()).toHaveAttribute('href', 'mailto:help@thoock.ryuda.me');
+  await expect(page.locator('.policy-content a').first()).toHaveAttribute('href', 'mailto:care@thoock.ryuda.me');
   await page.close();
 });
 
