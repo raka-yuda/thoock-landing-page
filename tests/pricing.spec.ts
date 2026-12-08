@@ -60,6 +60,10 @@ test('shows live catalog pricing and links the returned product ID to checkout',
   await page.goto(siteUrl);
   const card = page.locator('#pricing [data-product-id="thoock-lifetime"]');
   await expect(card).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(nav.getByRole('link')).toHaveText(['Workflow', 'Pricing', 'Guides']);
+  await nav.getByRole('link', { name: 'Pricing', exact: true }).click();
+  await expect(page).toHaveURL(/#pricing$/);
   await expect(card).toContainText('50.000');
   await expect(card).toContainText('150.000');
   await expect(card).toContainText('67% off');

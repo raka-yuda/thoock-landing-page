@@ -82,7 +82,7 @@ test('changelog is a separate page with working navigation and version permalink
   const latest = page.locator('#download .latest-update-link');
   await expect(latest).toContainText(`v${latestUpdate.version}`);
   await expect(latest).toHaveAttribute('href', '/changelog/');
-  await page.getByRole('navigation', {name:'Main navigation'}).getByRole('link', {name:'Changelog'}).click();
+  await page.getByRole('contentinfo').getByRole('link', {name:'Changelog'}).click();
   await expect(page).toHaveURL(/\/changelog\/?$/);
   await expect(page).toHaveTitle('Changelog | Thoock');
   await expect(page.getByRole('heading', {level:1})).toHaveText('What’s new.');
@@ -111,6 +111,18 @@ test('changelog is a separate page with working navigation and version permalink
   await expect(page.getByRole('heading', {name:'One idea. Many possibilities. One place to bring it together.'})).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('heading', {level:1})).toHaveText('What’s new.');
+
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(nav.getByRole('link')).toHaveText(['Workflow', 'Guides']);
+  const guides = nav.getByRole('link', { name: 'Guides' });
+  await guides.click();
+  await expect(page).toHaveURL(/\/guides\/$/);
+  await expect(guides).toHaveAttribute('aria-current', 'page');
+
+  const faq = page.getByRole('contentinfo').getByRole('link', { name: 'FAQ' });
+  await faq.click();
+  await expect(page).toHaveURL(/\/#faq$/);
+  await expect(page.locator('#faq')).toBeVisible();
 });
 
 test('direct changelog loads, mobile layouts, themes, and download return links work', async ({page}) => {

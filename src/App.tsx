@@ -18,9 +18,17 @@ function ThemeToggle() {
   return <button className="icon-button theme-toggle" onClick={toggleAppearance} aria-label={`Switch to ${dark ? 'light' : 'dark'} appearance`}>{dark ? <SunIcon size={19} /> : <MoonIcon size={19} />}</button>;
 }
 
-function Header({ changelogPage = false }: { changelogPage?: boolean }) {
+function Header({ guidesPage }: { guidesPage: boolean }) {
   const { visible: pricingEnabled } = usePricingAvailability();
-  return <header className="header"><div className="header-inner"><Brand /><nav aria-label="Main navigation"><a href="/#workflow">Workflow</a><a href="/#workspace">Your workspace</a>{pricingEnabled && <a href="/#pricing">Pricing</a>}<a href="/changelog/" aria-current={changelogPage ? 'page' : undefined}>Changelog</a><a href="/#faq">FAQ</a></nav><div className="header-actions"><ThemeToggle /><PrimaryLink className="nav-download" aria-label={pricingEnabled ? "Try Thoock" : "Download Thoock"} href={pricingEnabled ? "/#pricing" : "/#download"}><span className="nav-download-label">{pricingEnabled ? "Try Thoock" : <>Download<span className="nav-download-name"> Thoock</span></>}</span><ArrowUpRightIcon size={16} /></PrimaryLink></div></div></header>;
+  return <header className="header"><div className="header-inner">
+    <Brand />
+    <nav aria-label="Main navigation">
+      <a href="/#workflow">Workflow</a>
+      {pricingEnabled && <a href="/#pricing">Pricing</a>}
+      <a href="/guides/" aria-current={guidesPage ? 'page' : undefined}>Guides</a>
+    </nav>
+    <div className="header-actions"><ThemeToggle /><PrimaryLink className="nav-download" aria-label={pricingEnabled ? "Try Thoock" : "Download Thoock"} href={pricingEnabled ? "/#pricing" : "/#download"}><span className="nav-download-label">{pricingEnabled ? "Try Thoock" : <>Download<span className="nav-download-name"> Thoock</span></>}</span><ArrowUpRightIcon size={16} /></PrimaryLink></div>
+  </div></header>;
 }
 
 function Footer() {
@@ -38,6 +46,8 @@ function Footer() {
         </nav>
         <nav className="footer-links" aria-label="Policies and support">
           <h2>Support</h2>
+          <a href="/guides/">Guides</a>
+          <a href="/#faq">FAQ</a>
           <a href="mailto:care@thoock.ryuda.me">Contact support</a>
           <a href="/terms/">Terms &amp; Conditions</a>
           <a href="/refund-policy/">Refund Policy</a>
@@ -54,6 +64,7 @@ function Footer() {
 export default function App({ pathname, children, onHydrated }: { pathname?: string; children: ReactNode; onHydrated?: () => void }) {
   const path = pathname ?? (typeof window === 'undefined' ? '/' : window.location.pathname);
   const changelogPage = /^\/changelog(?:\/|$)/.test(path);
+  const guidesPage = /^\/guides(?:\/|$)/.test(path);
   useEntranceMotion();
   useEffect(() => { onHydrated?.(); }, [onHydrated]);
   useEffect(() => {
@@ -69,5 +80,5 @@ export default function App({ pathname, children, onHydrated }: { pathname?: str
       return () => window.removeEventListener('hashchange', redirectLegacyLink);
     }
   }, [changelogPage]);
-  return <PricingAvailabilityProvider><a className="skip-link" href="#main">Skip to content</a><div id="top" /><Header changelogPage={changelogPage} />{children}<Footer /></PricingAvailabilityProvider>;
+  return <PricingAvailabilityProvider><a className="skip-link" href="#main">Skip to content</a><div id="top" /><Header guidesPage={guidesPage} />{children}<Footer /></PricingAvailabilityProvider>;
 }

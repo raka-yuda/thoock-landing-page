@@ -30,3 +30,24 @@ test('tutorial loads YouTube only after Play and offers a direct watch link', as
   await expect(player).toHaveAttribute('title', 'Thoock desktop workflow tutorial');
   expect(await tutorial.evaluate(section => section.scrollWidth <= section.clientWidth)).toBe(true);
 });
+
+test('guide videos load in place only after Play and preserve chapter and captions', async ({ page }) => {
+  const mediaRequests: string[] = [];
+  await page.route('**/videos/thoock-tutorial.mp4', route => {
+    mediaRequests.push(route.request().url());
+    return route.fulfill({ body: '', contentType: 'video/mp4' });
+  });
+  await page.goto('http://127.0.0.1:4173/guides/prepare-for-submission/export-package/');
+  const play = page.getByRole('button', { name: 'Watch the export preparation step in the walkthrough' });
+  await expect(play.locator('img')).toHaveAttribute('src', '/videos/thoock-tutorial-poster.jpg');
+  await expect(page.locator('video')).toHaveCount(0);
+  expect(mediaRequests).toEqual([]);
+
+  await play.click();
+  const video = page.locator('.guide-video video');
+  await expect(video).toHaveAttribute('src', '/videos/thoock-tutorial.mp4#t=106,131');
+  await expect(video).toHaveAttribute('controls', '');
+  await expect(video.locator('track')).toHaveAttribute('src', '/videos/thoock-tutorial.vtt');
+  await expect.poll(() => mediaRequests.length).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\/guides\/prepare-for-submission\/export-package\/$/);
+});
