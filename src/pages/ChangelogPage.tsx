@@ -6,13 +6,12 @@ import { changelog, formatUpdateDate } from '../changelog';
 import { releaseHistory, latestReleaseVersion, formatFileSize } from '../releases';
 
 export default function ChangelogPage() {
-  return <main id="main" className="changelog-page">
-    <header className="changelog-page-heading container">
-      <a href="/" className="text-link changelog-back"><ArrowRightIcon size={14} /> Back to Thoock</a>
+  return <main id="main" className="interior-page changelog-page container">
+    <header className="page-heading page-heading-centered changelog-page-heading">
       <h1>What’s new.</h1>
       <p>Release notes and downloads for Thoock Desktop.</p>
     </header>
-    <div id="previous-releases" className="release-history container">{changelog.map((entry) => {
+    <div id="previous-releases" className="release-history">{changelog.map((entry) => {
       const release = releaseHistory.find(item => item.version === entry.version);
       const latest = latestReleaseVersion === entry.version;
       return <article className="release-entry" key={entry.version} id={`v${entry.version}`} aria-labelledby={`release-${entry.version}`}>
@@ -34,6 +33,6 @@ export default function ChangelogPage() {
       </div>
     </article>;
     })}</div>
-    <div className="changelog-end container"><a href="/#download" className="text-link">Back to downloads <ArrowRightIcon size={14} /></a></div>
+    <div className="changelog-end"><a href="/#download" className="text-link">Back to downloads <ArrowRightIcon size={14} /></a></div>
   </main>;
 }

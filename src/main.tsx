@@ -4,6 +4,7 @@ import './style.css';
 import './features.css';
 import './pricing.css';
 import './buttons.css';
+import './pages/guides.css';
 
 installDownloadTracking();
 
@@ -20,7 +21,9 @@ const start = () => hydration ??= Promise.all([
         ? import('./pages/TermsPage')
         : /^\/privacy(?:\/|$)/.test(location.pathname)
           ? import('./pages/PrivacyPage')
-          : import('./pages/HomePage'),
+          : /^\/guides(?:\/|$)/.test(location.pathname)
+            ? import('./pages/GuidesPage')
+            : import('./pages/HomePage'),
 ]).then(([module, { default: Page }]) => module.hydrate(Page));
 const warm = () => { void start(); };
 
