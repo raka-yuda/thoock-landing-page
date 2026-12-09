@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
-import { guideTemplate } from './src/guides/template.mjs';
+import { addPageMetadata } from './src/page-metadata.mjs';
 import type { GuideBlock } from './src/guides/catalog';
 import { readFile, stat } from 'node:fs/promises';
 function umamiAnalytics(): Plugin {
@@ -171,8 +171,8 @@ export default defineConfig({
                 response.writeHead(308, { Location: canonical + search }).end();
                 return;
               }
-              template = guideTemplate(template, guideMetadata(pathname));
             }
+            template = addPageMetadata(template, pathname, guides ? guideMetadata(pathname) : undefined);
             template = await server.transformIndexHtml(pathname, template);
             const markup = renderPage(guides ? pathname : terms ? '/terms' : privacy ? '/privacy' : refund ? '/refund-policy' : changelog ? '/changelog' : '/');
             response.setHeader('Content-Type', 'text/html; charset=utf-8');

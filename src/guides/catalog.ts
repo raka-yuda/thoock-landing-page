@@ -63,5 +63,6 @@ export function guideMetadata(pathname: string) {
     title: entry ? `${entry.title} | Thoock Guides` : 'Thoock Guides',
     description: entry?.description ?? 'Explore Thoock features and find answers for your stock workflow.',
     url: entry?.url ?? '/guides/',
+    isArticle: Boolean(article),
   };
 }
