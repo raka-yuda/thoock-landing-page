@@ -2,6 +2,23 @@
 // Source: thoock-desktop-app/package.json and docs/IMPLEMENTATION_STATUS.md.
 export const changelog = [
   {
+    version: '1.0.2',
+    date: '2026-12-30',
+    status: 'Stable',
+    title: 'Carry reviewed metadata through to your downloads.',
+    summary: 'Prepare stock-ready image downloads and agency CSVs, with an updated SnapGen model catalog.',
+    highlights: [
+      { label: 'Download images with metadata', text: 'Save a JPEG from Review with the current description and keywords embedded. Capture dates from the original image carry through to image downloads and export packages.' },
+      { label: 'Prepare Vecteezy CSVs', text: 'Export image and video metadata with Vecteezy’s expected columns, extensionless filenames, and license field.' },
+      { label: 'Use current SnapGen models', text: 'Choose Nano Banana 2.1, Nano Banana 2 Lite, or Nano Banana 3. SnapGen file-gateway URLs are accepted using a scoped host pattern.' },
+    ],
+    details: [
+      'Event research keeps the selected market in Target region without repeating it in optional portfolio context.',
+      'Rust dependencies were updated to patched releases for the reported serde_json advisories.',
+    ],
+    availability: 'Downloads will be available when this release is ready.',
+  },
+  {
     version: '1.0.1',
     date: '2026-12-06',
     status: 'Stable',
